@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  phone     String?
+  city      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  role      Role     @default(USER)
+  tickets   Ticket[]
+}
+
+model Event {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  date        DateTime
+  time        DateTime
+  location    String
+  categoryId  Int
+  category    Category @relation(fields: [categoryId], references: [id])
+  venueId     Int?
+  venue       Venue?   @relation(fields: [venueId], references: [id])
+  tickets     Ticket[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  isCancelled Boolean  @default(false)
+}
+
+model Category {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique
+  events Event[]
+}
+
+model Venue {
+  id        Int      @id @default(autoincrement())
+  name      String
+  address   String
+  capacity  Int
+  events    Event[]
+  seats     Seat[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Seat {
+  id      Int     @id @default(autoincrement())
+  venueId Int
+  venue   Venue   @relation(fields: [venueId], references: [id])
+  row     String
+  number  Int
+  ticket  Ticket?
+}
+
+model Ticket {
+  id           Int        @id @default(autoincrement())
+  userId       Int
+  user         User       @relation(fields: [userId], references: [id])
+  eventId      Int
+  event        Event      @relation(fields: [eventId], references: [id])
+  seatId       Int?       @unique
+  seat         Seat?      @relation(fields: [seatId], references: [id])
+  ticketType   TicketType
+  price        Decimal
+  purchaseDate DateTime   @default(now())
+  isValid      Boolean    @default(true)
+  used         Boolean    @default(false)
+
+  @@index([eventId])
+  @@index([userId])
+}
+
+enum TicketType {
+  VIP
+  GENERAL_ADMISSION
+  OTHER
+}
+
+model Permission {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+  roles       Role[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+enum Role {
+  USER
+  ADMIN
+  EVENT_MANAGER
+}
