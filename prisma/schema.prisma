@@ -8,33 +8,37 @@ datasource db {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
+  id        Int        @id @default(autoincrement())
+  email     String     @unique
   password  String
   name      String
   phone     String?
   city      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  role      Role     @default(USER)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
   tickets   Ticket[]
+  Role      Role?      @relation(fields: [roleId], references: [id])
+  roleId    Int?
+  UserRole  UserRole[]
 }
 
 model Event {
-  id          Int      @id @default(autoincrement())
-  name        String
-  description String?
-  date        DateTime
-  time        DateTime
-  location    String
-  categoryId  Int
-  category    Category @relation(fields: [categoryId], references: [id])
-  venueId     Int?
-  venue       Venue?   @relation(fields: [venueId], references: [id])
-  tickets     Ticket[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  isCancelled Boolean  @default(false)
+  id              Int      @id @default(autoincrement())
+  name            String
+  description     String?
+  image           String?
+  date            DateTime
+  time            DateTime
+  location        String
+  numberOfTickets Int
+  categoryId      Int
+  category        Category @relation(fields: [categoryId], references: [id])
+  venueId         Int?
+  venue           Venue?   @relation(fields: [venueId], references: [id])
+  tickets         Ticket[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  isCancelled     Boolean  @default(false)
 }
 
 model Category {
@@ -81,23 +85,47 @@ model Ticket {
   @@index([userId])
 }
 
+model Role {
+  id          Int              @id @default(autoincrement())
+  name        String
+  createdAt   DateTime         @default(now())
+  active      Boolean          @default(true)
+  updatedAt   DateTime         @updatedAt
+  permissions RolePermission[]
+  userRoles   UserRole[]
+  users       User[]
+}
+
+model Permission {
+  id              Int              @id @default(autoincrement())
+  action          String
+  subject         String
+  rolePermissions RolePermission[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  deletedAt       DateTime?
+}
+
+model UserRole {
+  userId Int
+  roleId Int
+  role   Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+}
+
+model RolePermission {
+  roleId       Int
+  permissionId Int
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
 enum TicketType {
   VIP
   GENERAL_ADMISSION
   OTHER
-}
-
-model Permission {
-  id          Int      @id @default(autoincrement())
-  name        String   @unique
-  description String?
-  roles       Role[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
-
-enum Role {
-  USER
-  ADMIN
-  EVENT_MANAGER
 }
