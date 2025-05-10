@@ -1,0 +1,65 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from 'prisma/prisma.service';
+import { CreateTicketDto } from './dto/create-ticket.dto';
+import { Ticket } from '@prisma/client';
+import { UpdateticketDto } from './dto/update-ticket.dto';
+
+@Injectable()
+export class TicketService {
+  constructor(private prisma: PrismaService) {}
+
+  async createTicket(data: CreateTicketDto): Promise<Ticket> {
+    const ticket = await this.prisma.ticket.create({
+      data: {
+        ...data,
+        eventId: Number(data.eventId),
+        userId: Number(data.userId),
+      },
+    });
+    return ticket;
+  }
+
+  async getAllTicket(): Promise<Ticket[]> {
+    const ticket = this.prisma.ticket.findMany();
+    return ticket;
+  }
+
+  async getTicketById(id: number): Promise<Ticket> {
+    const ticket = await this.prisma.ticket.findUnique({
+      where: {
+        id: Number(id),
+      },
+    });
+
+    if (!ticket) {
+      throw new Error(`Ticket with ID ${id} not found`);
+    }
+
+    return ticket;
+  }
+
+  async updateTicket(id: number, data: UpdateticketDto): Promise<Ticket> {
+    const newTicket = await this.prisma.ticket.update({
+      where: {
+        id: Number(id),
+      },
+      data: data,
+    });
+
+    return newTicket;
+  }
+
+  async remove(id: number): Promise<Ticket> {
+    const deletedTicket = await this.prisma.ticket.delete({
+      where: {
+        id: Number(id),
+      },
+    });
+
+    if (!deletedTicket) {
+      throw new Error(`Ticket with ID ${id} is not found`);
+    }
+
+    return deletedTicket;
+  }
+}

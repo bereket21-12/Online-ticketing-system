@@ -1,0 +1,415 @@
+"use client";
+
+import { useState } from "react";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+import { 
+  CalendarDays, 
+  ChevronLeft, 
+  Clock, 
+  MapPin, 
+  Share, 
+  Star, 
+  Ticket, 
+  Users 
+} from "lucide-react";
+
+import { events } from "@/lib/dummy-data";
+import { TicketTypeEnum } from "@/lib/types";
+import { AspectRatio } from "@/components/ui/aspect-ratio";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { format } from "date-fns";
+
+export default function EventPage({ params }: { params: { id: string } }) {
+  const [selectedTicketType, setSelectedTicketType] = useState<string | null>(null);
+  const [quantity, setQuantity] = useState<number>(1);
+
+  // Find the event by ID
+  const event = events.find(e => e.id === params.id);
+  
+  // Handle event not found
+  if (!event) {
+    return (
+      <div className="container py-16 text-center">
+        <h1 className="text-3xl font-bold mb-4">Event Not Found</h1>
+        <p className="text-muted-foreground mb-8">
+          The event you're looking for doesn't exist or has been removed.
+        </p>
+        <Button asChild>
+          <Link href="/events">Browse Other Events</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  // Calculate if event is sold out or almost sold out
+  const soldPercentage = Math.round((event.soldTickets / event.totalTickets) * 100);
+  const isAlmostSoldOut = soldPercentage >= 75;
+  const isSoldOut = soldPercentage >= 99;
+
+  // Handle ticket selection
+  const handleTicketSelect = (ticketTypeId: string) => {
+    setSelectedTicketType(ticketTypeId);
+  };
+
+  // Handle quantity change
+  const handleQuantityChange = (value: number) => {
+    if (value >= 1 && value <= 10) {
+      setQuantity(value);
+    }
+  };
+
+  // Calculate total price
+  const calculateTotal = () => {
+    if (!selectedTicketType) return 0;
+    const ticketType = event.ticketTypes.find(t => t.id === selectedTicketType);
+    return ticketType ? ticketType.price * quantity : 0;
+  };
+
+  return (
+    <div className="min-h-screen">
+      {/* Hero Section */}
+      <div className="relative">
+        <AspectRatio ratio={21/9} className="md:h-[400px]">
+          <img
+            src={event.imageUrl}
+            alt={event.title}
+            className="object-cover w-full h-full brightness-75"
+          />
+        </AspectRatio>
+        <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent"></div>
+        
+        <div className="container">
+          <div className="absolute bottom-8 left-0 right-0">
+            <div className="flex items-start justify-between">
+              <div className="space-y-2">
+                <Badge variant="secondary">
+                  {event.category?.name}
+                </Badge>
+                <h1 className="text-3xl md:text-4xl font-bold text-white">{event.title}</h1>
+                <div className="flex flex-wrap gap-4 text-sm text-white/90">
+                  <div className="flex items-center gap-1">
+                    <CalendarDays className="h-4 w-4" />
+                    {format(new Date(event.date), "EEE, MMMM d, yyyy")}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Clock className="h-4 w-4" />
+                    {event.time}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <MapPin className="h-4 w-4" />
+                    {event.venue?.name}, {event.venue?.city}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="container py-8">
+        <div className="flex flex-col md:flex-row gap-8">
+          {/* Main Content */}
+          <div className="flex-1">
+            <Link 
+              href="/events" 
+              className="flex items-center text-sm text-muted-foreground mb-6 hover:text-primary transition-colors"
+            >
+              <ChevronLeft className="h-4 w-4 mr-1" />
+              Back to Events
+            </Link>
+            
+            <Tabs defaultValue="details">
+              <TabsList className="mb-4">
+                <TabsTrigger value="details">Details</TabsTrigger>
+                <TabsTrigger value="venue">Venue Info</TabsTrigger>
+                <TabsTrigger value="tickets">Tickets</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="details" className="space-y-4">
+                <div className="prose prose-neutral dark:prose-invert">
+                  <h2 className="text-xl font-semibold">About This Event</h2>
+                  <p>{event.description}</p>
+                  
+                  <h3 className="text-lg font-medium mt-6">Event Highlights</h3>
+                  <ul>
+                    <li>Doors open one hour before the event starts</li>
+                    <li>Experience the event with fans from around the world</li>
+                    <li>VIP packages available with exclusive access</li>
+                    <li>Food and drinks available for purchase</li>
+                  </ul>
+                </div>
+                
+                <Separator />
+                
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-4">
+                    <Button variant="outline" size="sm">
+                      <Share className="h-4 w-4 mr-2" />
+                      Share
+                    </Button>
+                    <Button variant="outline" size="sm">
+                      <Star className="h-4 w-4 mr-2" />
+                      Save
+                    </Button>
+                  </div>
+                </div>
+              </TabsContent>
+              
+              <TabsContent value="venue" className="space-y-6">
+                <div>
+                  <h2 className="text-xl font-semibold mb-4">Venue Information</h2>
+                  
+                  <div className="border rounded-lg overflow-hidden mb-6">
+                    <div className="h-[300px] bg-muted">
+                      <iframe 
+                        width="100%" 
+                        height="100%" 
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d387193.3060153225!2d-74.25987701513004!3d40.69767006766623!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c24fa5d33f083b%3A0xc80b8f06e177fe62!2sNew%20York%2C%20NY%2C%20USA!5e0!3m2!1sen!2s!4v1605738914128!5m2!1sen!2s" 
+                        style={{ border: 0 }} 
+                        allowFullScreen={true} 
+                        loading="lazy"
+                      ></iframe>
+                    </div>
+                  </div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <h3 className="font-medium">Address</h3>
+                      <p className="text-muted-foreground">
+                        {event.venue?.name}<br />
+                        {event.venue?.address}<br />
+                        {event.venue?.city}, {event.venue?.state} {event.venue?.postalCode}<br />
+                        {event.venue?.country}
+                      </p>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <h3 className="font-medium">Amenities</h3>
+                      <ul className="text-muted-foreground space-y-1">
+                        <li>- Parking available</li>
+                        <li>- Wheelchair accessible</li>
+                        <li>- Food and beverages</li>
+                        <li>- Restrooms</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+                
+                <Separator />
+                
+                <div>
+                  <h3 className="font-medium mb-2">Getting There</h3>
+                  <div className="space-y-3">
+                    <p className="text-sm text-muted-foreground">
+                      <strong>Public Transportation:</strong> Multiple subway and bus lines available within walking distance.
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      <strong>Parking:</strong> Limited parking available at venue. Multiple parking garages within 2 blocks.
+                    </p>
+                  </div>
+                </div>
+              </TabsContent>
+              
+              <TabsContent value="tickets" className="space-y-6">
+                <h2 className="text-xl font-semibold mb-4">Available Tickets</h2>
+                <div className="space-y-4">
+                  {event.ticketTypes.map((ticketType) => {
+                    const isAvailable = ticketType.quantity > ticketType.soldQuantity;
+                    const remainingTickets = ticketType.quantity - ticketType.soldQuantity;
+                    const isLimited = remainingTickets <= 20;
+                    
+                    return (
+                      <div 
+                        key={ticketType.id}
+                        className={`border rounded-lg p-4 transition-colors ${
+                          selectedTicketType === ticketType.id 
+                            ? "border-primary" 
+                            : "border-border"
+                        } ${!isAvailable ? "opacity-60" : ""}`}
+                      >
+                        <div className="flex flex-col sm:flex-row justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <h3 className="font-semibold">{ticketType.name}</h3>
+                              {ticketType.type === TicketTypeEnum.VIP && (
+                                <Badge>VIP</Badge>
+                              )}
+                            </div>
+                            
+                            <p className="text-sm text-muted-foreground mb-2">
+                              {ticketType.description || "Standard entry to the event"}
+                            </p>
+                            
+                            <div className="flex items-center gap-2 text-sm">
+                              <div className={`flex items-center gap-1 ${
+                                isLimited ? "text-orange-500" : "text-muted-foreground"
+                              }`}>
+                                <Ticket className="h-3 w-3" />
+                                {isAvailable ? (
+                                  isLimited ? (
+                                    `Only ${remainingTickets} left`
+                                  ) : (
+                                    "Available"
+                                  )
+                                ) : (
+                                  "Sold Out"
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="flex flex-col items-end mt-4 sm:mt-0">
+                            <div className="text-lg font-semibold">${ticketType.price.toFixed(2)}</div>
+                            <div className="mt-2">
+                              <Button
+                                variant={selectedTicketType === ticketType.id ? "default" : "outline"}
+                                size="sm"
+                                disabled={!isAvailable}
+                                onClick={() => handleTicketSelect(ticketType.id)}
+                              >
+                                {selectedTicketType === ticketType.id ? "Selected" : "Select"}
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </TabsContent>
+            </Tabs>
+          </div>
+          
+          {/* Sidebar */}
+          <div className="w-full md:w-80 mt-6 md:mt-0">
+            <div className="bg-card border rounded-lg shadow-sm sticky top-24">
+              <div className="p-6">
+                <h3 className="text-lg font-semibold mb-4">Get Tickets</h3>
+                
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-sm font-medium mb-1 block">
+                      Select Ticket Type
+                    </label>
+                    <div className="grid grid-cols-1 gap-2">
+                      {event.ticketTypes.map((ticketType) => {
+                        const isAvailable = ticketType.quantity > ticketType.soldQuantity;
+                        
+                        return (
+                          <button
+                            key={ticketType.id}
+                            className={`p-3 text-left rounded-md border transition-colors ${
+                              selectedTicketType === ticketType.id 
+                                ? "border-primary bg-primary/5" 
+                                : "border-input"
+                            } ${!isAvailable ? "opacity-60 cursor-not-allowed" : "hover:bg-accent"}`}
+                            onClick={() => isAvailable && handleTicketSelect(ticketType.id)}
+                            disabled={!isAvailable}
+                          >
+                            <div className="flex justify-between items-start">
+                              <div>
+                                <div className="font-medium">{ticketType.name}</div>
+                                <div className="text-xs text-muted-foreground">
+                                  ${ticketType.price.toFixed(2)}
+                                </div>
+                              </div>
+                              {!isAvailable && (
+                                <span className="text-xs bg-muted px-2 py-1 rounded-full">
+                                  Sold Out
+                                </span>
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  
+                  {/* Quantity Selector */}
+                  {selectedTicketType && (
+                    <div>
+                      <label className="text-sm font-medium mb-1 block">
+                        Quantity
+                      </label>
+                      <div className="flex items-center space-x-2">
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() => handleQuantityChange(quantity - 1)}
+                          disabled={quantity <= 1}
+                        >
+                          -
+                        </Button>
+                        <span className="w-8 text-center">{quantity}</span>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() => handleQuantityChange(quantity + 1)}
+                          disabled={quantity >= 10}
+                        >
+                          +
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {/* Summary */}
+                  {selectedTicketType && (
+                    <div className="border-t pt-4 mt-4">
+                      <div className="flex justify-between mb-2">
+                        <span className="text-muted-foreground">Price</span>
+                        <span>
+                          ${(event.ticketTypes.find(t => t.id === selectedTicketType)?.price || 0).toFixed(2)} x {quantity}
+                        </span>
+                      </div>
+                      <div className="flex justify-between mb-2">
+                        <span className="text-muted-foreground">Service Fee</span>
+                        <span>${(calculateTotal() * 0.1).toFixed(2)}</span>
+                      </div>
+                      <div className="flex justify-between font-semibold text-lg">
+                        <span>Total</span>
+                        <span>${(calculateTotal() * 1.1).toFixed(2)}</span>
+                      </div>
+                    </div>
+                  )}
+                  
+                  <Button 
+                    disabled={!selectedTicketType} 
+                    className="w-full"
+                    size="lg"
+                  >
+                    {selectedTicketType ? "Checkout" : "Select Tickets"}
+                  </Button>
+                </div>
+                
+                <div className="mt-6 text-center text-xs text-muted-foreground">
+                  <div className="flex items-center justify-center gap-1 mb-1">
+                    <Users className="h-3 w-3" />
+                    <span>
+                      {isAlmostSoldOut ? (
+                        <span className="text-orange-500">
+                          {soldPercentage}% sold
+                        </span>
+                      ) : (
+                        <span>
+                          {soldPercentage}% sold
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                  <p>
+                    Secure checkout • Instant confirmation
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
