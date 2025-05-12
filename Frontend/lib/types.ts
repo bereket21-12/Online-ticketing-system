@@ -39,9 +39,9 @@ export type Event = {
 
 // Ticket types
 export enum TicketTypeEnum {
-  VIP = 'VIP',
-  GENERAL_ADMISSION = 'GENERAL_ADMISSION',
-  OTHER = 'OTHER',
+  VIP = "VIP",
+  GENERAL_ADMISSION = "GENERAL_ADMISSION",
+  OTHER = "OTHER",
 }
 
 export type TicketType = {
