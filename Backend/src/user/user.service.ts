@@ -3,6 +3,7 @@ import { User } from '@prisma/client';
 import { PrismaService } from 'prisma/prisma.service';
 import { FileuploadService } from 'src/fileupload/fileupload.service';
 import * as bcrypt from 'bcrypt';
+import { CreateUserDto } from './dto/create-user.dto';
 
 @Injectable()
 export class UsersService {
@@ -11,7 +12,10 @@ export class UsersService {
     private fileUpload: FileuploadService,
   ) {}
 
-  async createUser(user: User, file: Express.Multer.File): Promise<User> {
+  async createUser(
+    user: CreateUserDto,
+    file: Express.Multer.File,
+  ): Promise<User> {
     const existingUser = await this.findEmailIfExists(user.email);
 
     if (existingUser) {
@@ -26,6 +30,7 @@ export class UsersService {
         ...user,
         image: image,
         password: hashedPassword,
+        roleId: parseInt(user.roleId, 10),
       },
     });
     return newUser;
