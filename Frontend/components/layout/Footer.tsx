@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-border/40 bg-muted/50">
+    <footer className="border-t border-border/40 bg-muted/50 flex justify-center items-center">
       <div className="container py-10">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="space-y-4">
@@ -13,62 +13,87 @@ export default function Footer() {
               <span className="font-bold text-xl">TicketHub</span>
             </div>
             <p className="text-muted-foreground text-sm">
-              Your one-stop destination for all types of event tickets. Find, book, and experience amazing events with ease.
+              Your one-stop destination for all types of event tickets. Find,
+              book, and experience amazing events with ease.
             </p>
           </div>
-          
+
           <div>
             <h3 className="font-medium text-sm mb-4">Quick Links</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                <Link
+                  href="/"
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                >
                   Home
                 </Link>
               </li>
               <li>
-                <Link href="/events" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                <Link
+                  href="/events"
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                >
                   Browse Events
                 </Link>
               </li>
               <li>
-                <Link href="/venues" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                <Link
+                  href="/venues"
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                >
                   Venues
                 </Link>
               </li>
               <li>
-                <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                <Link
+                  href="/dashboard"
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                >
                   My Tickets
                 </Link>
               </li>
             </ul>
           </div>
-          
+
           <div>
             <h3 className="font-medium text-sm mb-4">Support</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/help" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                <Link
+                  href="/help"
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                >
                   Help Center
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                <Link
+                  href="/contact"
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                >
                   Contact Us
                 </Link>
               </li>
               <li>
-                <Link href="/faq" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                <Link
+                  href="/faq"
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                >
                   FAQs
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                <Link
+                  href="/terms"
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                >
                   Terms of Service
                 </Link>
               </li>
             </ul>
           </div>
-          
+
           <div className="space-y-4">
             <h3 className="font-medium text-sm mb-4">Subscribe</h3>
             <p className="text-sm text-muted-foreground">
@@ -76,9 +101,9 @@ export default function Footer() {
             </p>
             <div className="flex flex-col space-y-2">
               <div className="flex space-x-2">
-                <input 
-                  type="email" 
-                  placeholder="Your email address" 
+                <input
+                  type="email"
+                  placeholder="Your email address"
                   className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 />
                 <Button size="sm">Subscribe</Button>
@@ -89,7 +114,7 @@ export default function Footer() {
             </div>
           </div>
         </div>
-        
+
         <div className="border-t border-border/40 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
           <p className="text-sm text-muted-foreground">
             © {new Date().getFullYear()} TicketHub. All rights reserved.
