@@ -17,6 +17,7 @@ import { User } from '@prisma/client';
 import { ApiResponse } from '@nestjs/swagger';
 import { UserDto } from './dto/user.dto';
 import { Public } from 'src/auth/public.decorator';
+import { CreateUserDto } from './dto/create-user.dto';
 
 @Controller('users')
 @ApiResponse({ type: UserDto })
@@ -27,7 +28,7 @@ export class UserController {
   @Public()
   @UseInterceptors(FileInterceptor('image'))
   async create(
-    @Body() user: User,
+    @Body() user: CreateUserDto,
     @UploadedFile() file: Express.Multer.File,
   ): Promise<User> {
     try {
