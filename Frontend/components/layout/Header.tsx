@@ -3,17 +3,20 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { 
-  Menu, 
-  X, 
-  Ticket, 
-  User, 
-  LogIn, 
-  LogOut, 
-  Settings 
+import {
+  Menu,
+  X,
+  Ticket,
+  User,
+  LogIn,
+  LogOut,
+  Settings,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { useTheme } from "next-themes";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -36,23 +39,40 @@ const navItems: NavItem[] = [
 ];
 
 const userNavItems: NavItem[] = [
-  { label: "Dashboard", href: "/dashboard", icon: <User className="h-4 w-4 mr-2" /> },
-  { label: "My Tickets", href: "/dashboard/tickets", icon: <Ticket className="h-4 w-4 mr-2" /> },
-  { label: "Settings", href: "/dashboard/settings", icon: <Settings className="h-4 w-4 mr-2" /> },
+  {
+    label: "Dashboard",
+    href: "/dashboard",
+    icon: <User className="h-4 w-4 mr-2" />,
+  },
+  {
+    label: "My Tickets",
+    href: "/dashboard/tickets",
+    icon: <Ticket className="h-4 w-4 mr-2" />,
+  },
+  {
+    label: "Settings",
+    href: "/dashboard/settings",
+    icon: <Settings className="h-4 w-4 mr-2" />,
+  },
 ];
 
 const adminNavItems: NavItem[] = [
-  { label: "Admin Panel", href: "/admin", icon: <Settings className="h-4 w-4 mr-2" /> },
+  {
+    label: "Admin Panel",
+    href: "/admin",
+    icon: <Settings className="h-4 w-4 mr-2" />,
+  },
 ];
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
-  
+  const { theme, setTheme } = useTheme();
+
   // This would come from auth context in a real app
-  const isLoggedIn = true; 
-  const isAdmin = true;
-  
+  const isLoggedIn = true;
+  const isAdmin = false;
+
   const toggleMobileMenu = () => {
     setMobileMenuOpen(!mobileMenuOpen);
   };
@@ -87,12 +107,39 @@ export default function Header() {
 
         {/* User Menu (Desktop) */}
         <div className="hidden md:flex gap-4 items-center">
+          {/* Theme Toggle */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+                <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                <span className="sr-only">Toggle theme</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => setTheme("light")}>
+                Light
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setTheme("dark")}>
+                Dark
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setTheme("system")}>
+                System
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
           {isLoggedIn ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                <Button
+                  variant="ghost"
+                  className="relative h-8 w-8 rounded-full"
+                >
                   <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary">
-                    <span className="text-primary-foreground text-sm font-semibold">JD</span>
+                    <span className="text-primary-foreground text-sm font-semibold">
+                      JD
+                    </span>
                   </div>
                 </Button>
               </DropdownMenuTrigger>
@@ -177,7 +224,7 @@ export default function Header() {
                   {item.label}
                 </Link>
               ))}
-              
+
               {isLoggedIn ? (
                 <>
                   <div className="h-px bg-border/40 my-2" />
@@ -197,7 +244,7 @@ export default function Header() {
                       {item.label}
                     </Link>
                   ))}
-                  
+
                   {isAdmin && (
                     <>
                       <div className="h-px bg-border/40 my-2" />
@@ -219,7 +266,7 @@ export default function Header() {
                       ))}
                     </>
                   )}
-                  
+
                   <div className="h-px bg-border/40 my-2" />
                   <Link
                     href="#"
@@ -233,13 +280,21 @@ export default function Header() {
               ) : (
                 <div className="flex flex-col space-y-2 mt-4">
                   <Button variant="outline" asChild>
-                    <Link href="/auth/login" onClick={() => setMobileMenuOpen(false)}>
+                    <Link
+                      href="/auth/login"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
                       <LogIn className="h-4 w-4 mr-2" />
                       Login
                     </Link>
                   </Button>
                   <Button asChild>
-                    <Link href="/auth/register" onClick={() => setMobileMenuOpen(false)}>Register</Link>
+                    <Link
+                      href="/auth/register"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      Register
+                    </Link>
                   </Button>
                 </div>
               )}
