@@ -1,15 +1,15 @@
-import './globals.css';
-import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
-import { ThemeProvider } from '@/components/theme-provider';
-import Header from '@/components/layout/Header';
-import Footer from '@/components/layout/Footer';
+import "./globals.css";
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import { ThemeProvider } from "@/components/theme-provider";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
 
-const inter = Inter({ subsets: ['latin'] });
+const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'TicketHub - Your Ticket Destination',
-  description: 'Find and book tickets for events, concerts, sports, and more',
+  title: "TicketHub - Your Ticket Destination",
+  description: "Find and book tickets for events, concerts, sports, and more",
 };
 
 export default function RootLayout({
@@ -26,9 +26,9 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <div className="flex flex-col min-h-screen">
+          <div className="flex flex-col min-h-screen  ">
             <Header />
-            <main className="flex-1">{children}</main>
+            <main className="flex-1 ">{children}</main>
             <Footer />
           </div>
         </ThemeProvider>
