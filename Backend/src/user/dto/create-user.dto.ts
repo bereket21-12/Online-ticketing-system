@@ -14,8 +14,16 @@ export class CreateUserDto {
 
   @ApiProperty()
   @IsString()
+  image: string;
+
+  @ApiProperty()
+  @IsString()
   @IsNotEmpty()
   password: string;
+
+  @ApiProperty()
+  @IsString()
+  roleId: string;
 
   @ApiProperty()
   @IsString()
