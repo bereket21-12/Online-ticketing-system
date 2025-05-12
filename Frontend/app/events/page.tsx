@@ -2,10 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { CalendarDays, MapPin, Search } from "lucide-react";
-import { 
-  filterEvents, 
-  getUpcomingEvents, 
-  categories, 
+import {
+  filterEvents,
+  getUpcomingEvents,
+  categories,
   venues,
   formatEventDate,
 } from "@/lib/dummy-data";
@@ -13,16 +13,20 @@ import { Event, EventFilters } from "@/lib/types";
 import EventCard from "@/components/events/EventCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +35,7 @@ export default function EventsPage() {
   const [filteredEvents, setFilteredEvents] = useState<Event[]>(allEvents);
   const [filters, setFilters] = useState<EventFilters>({});
   const [date, setDate] = useState<Date | undefined>(undefined);
-  
+
   // Update filters
   const updateFilters = (key: keyof EventFilters, value: any) => {
     if (!value || value === "all") {
@@ -39,22 +43,22 @@ export default function EventsPage() {
       const { [key]: _, ...rest } = filters;
       setFilters(rest);
     } else {
-      setFilters(prev => ({ ...prev, [key]: value }));
+      setFilters((prev) => ({ ...prev, [key]: value }));
     }
   };
-  
+
   // Apply filters when they change
   useEffect(() => {
     const filtered = filterEvents(allEvents, filters);
     setFilteredEvents(filtered);
   }, [filters]);
-  
+
   // Update date filter
   const handleDateSelect = (date: Date | undefined) => {
     setDate(date);
     updateFilters("date", date);
   };
-  
+
   // Clear all filters
   const clearFilters = () => {
     setFilters({});
@@ -62,13 +66,15 @@ export default function EventsPage() {
   };
 
   return (
-    <div className="container py-8">
+    <div className="container py-8 flex flex-1 justify-center items-center">
       <div className="flex flex-col">
-        <h1 className="text-3xl font-bold tracking-tight mb-2">Browse Events</h1>
+        <h1 className="text-3xl font-bold tracking-tight mb-2">
+          Browse Events
+        </h1>
         <p className="text-muted-foreground mb-8">
           Discover and book tickets for events that match your interests
         </p>
-        
+
         {/* Filters Section */}
         <div className="bg-card rounded-lg border p-4 mb-8">
           <div className="flex flex-col md:flex-row gap-4 mb-4">
@@ -81,7 +87,7 @@ export default function EventsPage() {
                 onChange={(e) => updateFilters("search", e.target.value)}
               />
             </div>
-            
+
             <Select
               value={filters.categoryId || "all"}
               onValueChange={(value) => updateFilters("categoryId", value)}
@@ -98,7 +104,7 @@ export default function EventsPage() {
                 ))}
               </SelectContent>
             </Select>
-            
+
             <Select
               value={filters.location || "all"}
               onValueChange={(value) => updateFilters("location", value)}
@@ -115,7 +121,7 @@ export default function EventsPage() {
                 ))}
               </SelectContent>
             </Select>
-            
+
             <Popover>
               <PopoverTrigger asChild>
                 <Button
@@ -139,17 +145,20 @@ export default function EventsPage() {
               </PopoverContent>
             </Popover>
           </div>
-          
+
           <div className="flex justify-between items-center">
             <div className="text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">{filteredEvents.length}</span> events found
+              <span className="font-medium text-foreground">
+                {filteredEvents.length}
+              </span>{" "}
+              events found
             </div>
             <Button variant="ghost" size="sm" onClick={clearFilters}>
               Clear Filters
             </Button>
           </div>
         </div>
-        
+
         {/* Results Section */}
         <div className="space-y-8">
           {/* If no events match filters */}
@@ -162,7 +171,7 @@ export default function EventsPage() {
               <Button onClick={clearFilters}>Clear Filters</Button>
             </div>
           )}
-          
+
           {/* Group events by month */}
           {Object.entries(
             filteredEvents.reduce<Record<string, Event[]>>((acc, event) => {
