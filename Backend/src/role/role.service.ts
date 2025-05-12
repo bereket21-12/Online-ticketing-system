@@ -9,8 +9,19 @@ export class RoleService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(data: CreateRoleDto): Promise<Role> {
+    const { permissionIds, ...roleData } = data;
+
     const role = await this.prisma.role.create({
-      data: data,
+      data: roleData,
+    });
+
+    const roleId = role.id.toString();
+
+    await this.prisma.rolePermission.createMany({
+      data: permissionIds.map((permissionId) => ({
+        roleId: Number(roleId),
+        permissionId,
+      })),
     });
 
     return role;
