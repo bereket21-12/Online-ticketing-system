@@ -24,23 +24,53 @@ model User {
 }
 
 model Event {
-  id              Int      @id @default(autoincrement())
-  name            String
-  description     String?
-  price           Decimal
-  image           String?
-  date            DateTime
-  time            DateTime
-  location        String
-  numberOfTickets Int
-  categoryId      Int
-  category        Category @relation(fields: [categoryId], references: [id])
-  venueId         Int?
-  venue           Venue?   @relation(fields: [venueId], references: [id])
-  tickets         Ticket[]
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-  isCancelled     Boolean  @default(false)
+  id          Int          @id @default(autoincrement())
+  name        String
+  description String?
+  image       String?
+  date        DateTime
+  time        DateTime
+  location    String
+  categoryId  Int
+  category    Category     @relation(fields: [categoryId], references: [id])
+  venueId     Int?
+  venue       Venue?       @relation(fields: [venueId], references: [id])
+  tickets     Ticket[]
+  ticketTypes TicketType[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  isCancelled Boolean      @default(false)
+}
+
+model TicketType {
+  id           Int            @id @default(autoincrement())
+  eventId      Int
+  event        Event          @relation(fields: [eventId], references: [id])
+  type         TicketTypeEnum
+  name         String
+  description  String?
+  price        Decimal
+  quantity     Int
+  soldQuantity Int            @default(0)
+  tickets      Ticket[]
+}
+
+model Ticket {
+  id           Int        @id @unique @default(autoincrement())
+  userId       Int
+  user         User       @relation(fields: [userId], references: [id])
+  eventId      Int
+  event        Event      @relation(fields: [eventId], references: [id])
+  ticketTypeId Int
+  ticketType   TicketType @relation(fields: [ticketTypeId], references: [id])
+  purchaseDate DateTime   @default(now())
+  isValid      Boolean    @default(true)
+  used         Boolean    @default(false)
+  checkinDate  DateTime?
+  barcode      String
+
+  @@index([eventId])
+  @@index([userId])
 }
 
 model Category {
@@ -68,21 +98,6 @@ model Seat {
   venue   Venue  @relation(fields: [venueId], references: [id])
   row     String
   number  Int
-}
-
-model Ticket {
-  id           Int        @id @unique @default(autoincrement())
-  userId       Int
-  user         User       @relation(fields: [userId], references: [id])
-  eventId      Int
-  event        Event      @relation(fields: [eventId], references: [id])
-  ticketType   TicketType
-  purchaseDate DateTime   @default(now())
-  isValid      Boolean    @default(true)
-  used         Boolean    @default(false)
-
-  @@index([eventId])
-  @@index([userId])
 }
 
 model Role {
@@ -124,7 +139,7 @@ model RolePermission {
   @@id([roleId, permissionId])
 }
 
-enum TicketType {
+enum TicketTypeEnum {
   VIP
   GENERAL_ADMISSION
   OTHER
