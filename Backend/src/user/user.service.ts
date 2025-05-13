@@ -86,14 +86,14 @@ export class UsersService {
     user: User,
     file: Express.Multer.File,
   ): Promise<User> {
-    const image = await this.fileUpload.uploadImage(file, 'User');
+    const imageurl = await this.fileUpload.uploadImage(file, 'User');
     const updatedUser = await this.prisma.user.update({
       where: {
         id: Number(id),
       },
       data: {
         ...user,
-        image: image,
+        ...(imageurl ? { image: imageurl } : {}),
       },
     });
     return updatedUser;
