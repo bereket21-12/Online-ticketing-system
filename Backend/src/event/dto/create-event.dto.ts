@@ -18,10 +18,6 @@ export class CreateEventDto {
   description?: string;
 
   @ApiProperty()
-  @IsInt()
-  price: number;
-
-  @ApiProperty()
   @IsString()
   @IsOptional()
   image?: string;
@@ -38,10 +34,6 @@ export class CreateEventDto {
   @ApiProperty()
   @IsString()
   location: string;
-
-  @ApiProperty()
-  @IsInt()
-  numberOfTickets: number;
 
   @ApiProperty()
   @IsInt()

@@ -20,10 +20,8 @@ export class EventService {
       data: {
         ...event,
         image: image,
-        numberOfTickets: Number(event.numberOfTickets),
         categoryId: Number(event.categoryId),
         venueId: Number(event.venueId),
-        price: Number(event.price),
       },
     });
     return newEvent;
@@ -69,10 +67,8 @@ export class EventService {
         ...(file && {
           image: image,
         }),
-        numberOfTickets: Number(event.numberOfTickets),
         categoryId: Number(event.categoryId),
         venueId: Number(event.venueId),
-        price: Number(event.price),
       },
     });
     return updatedEvent;
