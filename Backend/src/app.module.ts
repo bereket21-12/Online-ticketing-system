@@ -12,6 +12,7 @@ import { FileuploadModule } from './fileupload/fileupload.module';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { CategoryModule } from './category/category.module';
+import { TickettypeModule } from './tickettype/tickettype.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { CategoryModule } from './category/category.module';
     VenueModule,
     FileuploadModule,
     CategoryModule,
+    TickettypeModule,
   ],
   controllers: [AppController],
   providers: [AppService],
