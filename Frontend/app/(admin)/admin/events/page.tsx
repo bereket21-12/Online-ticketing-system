@@ -174,36 +174,32 @@ export default function EventsPage() {
       },
     },
     {
-      id: "actions",
+      accessorKey: "actions",
+      header: "Actions",
       cell: ({ row }) => {
         const event = row.original;
-
         return (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="h-8 w-8 p-0">
-                <span className="sr-only">Open menu</span>
                 <MoreHorizontal className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Actions</DropdownMenuLabel>
               <DropdownMenuItem asChild>
-                <Link href={`/admin/events/${event.id}`}>
-                  <PencilIcon className="h-4 w-4 mr-2" />
-                  Edit
+                <Link href={`/admin/events/${event.id}/edit`}>
+                  <PencilIcon className="mr-2 h-4 w-4" /> Edit Event
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
-                <Link href={`/events/${event.id}`} target="_blank">
-                  <CheckCircle2 className="h-4 w-4 mr-2" />
-                  View
+                <Link href={`/admin/events/${event.id}/tickets`}>
+                  <PlusCircle className="mr-2 h-4 w-4" /> Manage Tickets
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="text-destructive">
-                <TrashIcon className="h-4 w-4 mr-2" />
-                Delete
+              <DropdownMenuItem>
+                <TrashIcon className="mr-2 h-4 w-4" /> Delete Event
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
