@@ -30,7 +30,7 @@ export class UsersService {
         ...user,
         image: image,
         password: hashedPassword,
-        roleId: parseInt(user.roleId, 10),
+        roleId: user.roleId ? parseInt(user.roleId.toString(), 10) : null,
       },
     });
     return newUser;
@@ -93,7 +93,9 @@ export class UsersService {
       },
       data: {
         ...user,
-        ...(imageurl ? { image: imageurl } : {}),
+        ...(imageurl && { image: imageurl }),
+        roleId:
+          user.roleId !== null ? parseInt(user.roleId.toString(), 10) : null,
       },
     });
     return updatedUser;
