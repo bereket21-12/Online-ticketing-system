@@ -59,32 +59,41 @@ export default function UsersPage() {
     }
   };
 
-  const handleUserSubmit = (data: {
-    name: string;
-    email: string;
-    password: string;
-    phone: string;
-    city: string;
-  }) => {
+  const handleUserSubmit = (formData: User) => {
     if (currentUser) {
+      // Update existing user
       updateUser.mutate(
-        { id: currentUser.id, formData: data },
+        { id: currentUser.id, formData: formData },
         {
           onSuccess: () => {
             console.log("User updated successfully");
             setIsUserModalOpen(false);
             setCurrentUser(null);
           },
+          onError: (error) => {
+            console.error("Error updating user:", error);
+          },
         }
       );
     } else {
-      createUser.mutate(data, {
+      // Create new user
+      createUser.mutate(formData, {
         onSuccess: () => {
           console.log("User created successfully");
           setIsUserModalOpen(false);
         },
+        onError: (error) => {
+          console.error("Error creating user:", error);
+        },
       });
     }
+  };
+
+  const handleEditClick = (user: User) => {
+    console.log("user", user);
+
+    setCurrentUser(user);
+    setIsUserModalOpen(true);
   };
 
   // Define columns for user table
@@ -165,7 +174,6 @@ export default function UsersPage() {
       id: "actions",
       cell: ({ row }: { row: { original: User } }) => {
         const user = row.original;
-
         return (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -176,7 +184,7 @@ export default function UsersPage() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Actions</DropdownMenuLabel>
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleEditClick(user)}>
                 <PencilIcon className="h-4 w-4 mr-2" />
                 Edit Details
               </DropdownMenuItem>
@@ -206,7 +214,14 @@ export default function UsersPage() {
           <h1 className="text-3xl font-bold tracking-tight">Users</h1>
           <p className="text-muted-foreground">Manage users and permissions</p>
         </div>
-        <Button onClick={() => setIsUserModalOpen(true)}>Add User</Button>
+        <Button
+          onClick={() => {
+            setCurrentUser(null);
+            setIsUserModalOpen(true);
+          }}
+        >
+          Add User
+        </Button>
       </div>
 
       <Separator className="my-6" />
@@ -228,19 +243,12 @@ export default function UsersPage() {
 
       <UserFormModal
         isOpen={isUserModalOpen}
-        onOpenChange={setIsUserModalOpen}
+        onOpenChange={(open) => {
+          setIsUserModalOpen(open);
+          if (!open) setCurrentUser(null);
+        }}
         onSubmit={handleUserSubmit}
-        initialData={
-          currentUser
-            ? {
-                name: currentUser.name,
-                email: currentUser.email,
-                password: "",
-                phone: currentUser.phone || "",
-                city: currentUser.city || "",
-              }
-            : { name: "", email: "", password: "", phone: "", city: "" }
-        }
+        initialData={currentUser || undefined}
         isEditMode={!!currentUser}
       />
     </div>
