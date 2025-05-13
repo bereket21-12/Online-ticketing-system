@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -18,11 +18,11 @@ interface UserFormModalProps {
   initialData?: {
     name: string;
     email: string;
-    password: string;
+    password?: string;
     phone: string;
     city: string;
     roleId?: string;
-    image?: File | null;
+    image?: File | string | null;
   };
   isEditMode?: boolean;
 }
@@ -34,30 +34,52 @@ const UserFormModal: React.FC<UserFormModalProps> = ({
   initialData = {
     name: "",
     email: "",
-    password: "",
     phone: "",
     city: "",
-    roleId: "",
-    image: null,
   },
   isEditMode = false,
 }) => {
-  const [formData, setFormData] = useState(initialData);
+  const [formValues, setFormValues] = useState(initialData);
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const { data: roles = [] } =
     useFetchEntity<{ id: string; name: string }[]>("role");
 
+  useEffect(() => {
+    setFormValues(initialData);
+    setImageFile(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(initialData)]);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormValues((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const formDataToSend = new FormData();
-    Object.entries(formData).forEach(([key, value]) => {
-      if (value) formDataToSend.append(key, value);
-    });
-    onSubmit(formDataToSend);
+
+    const formData = new FormData();
+
+    formData.append("name", formValues.name);
+    formData.append("email", formValues.email);
+    formData.append("phone", formValues.phone);
+    formData.append("city", formValues.city);
+
+    if (formValues.password) {
+      formData.append("password", formValues.password);
+    }
+
+    if (formValues.roleId) {
+      formData.append("roleId", formValues.roleId);
+    }
+
+    if (imageFile) {
+      formData.append("image", imageFile);
+    } else if (isEditMode && typeof formValues.image === "string") {
+      formData.append("existingImage", formValues.image);
+    }
+
+    onSubmit(formData);
   };
 
   return (
@@ -72,7 +94,7 @@ const UserFormModal: React.FC<UserFormModalProps> = ({
             <Input
               id="name"
               name="name"
-              value={formData.name}
+              value={formValues.name}
               onChange={handleChange}
               placeholder="Enter name"
               required
@@ -84,30 +106,32 @@ const UserFormModal: React.FC<UserFormModalProps> = ({
               id="email"
               name="email"
               type="email"
-              value={formData.email}
+              value={formValues.email}
               onChange={handleChange}
               placeholder="Enter email"
               required
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
-            <Input
-              id="password"
-              name="password"
-              type="password"
-              value={formData.password}
-              onChange={handleChange}
-              placeholder="Enter password"
-              required={!isEditMode}
-            />
-          </div>
+          {!isEditMode && (
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                name="password"
+                type="password"
+                value={formValues.password || ""}
+                onChange={handleChange}
+                placeholder="Enter password"
+                required
+              />
+            </div>
+          )}
           <div className="space-y-2">
             <Label htmlFor="phone">Phone</Label>
             <Input
               id="phone"
               name="phone"
-              value={formData.phone}
+              value={formValues.phone}
               onChange={handleChange}
               placeholder="Enter phone number"
             />
@@ -117,7 +141,7 @@ const UserFormModal: React.FC<UserFormModalProps> = ({
             <Input
               id="city"
               name="city"
-              value={formData.city}
+              value={formValues.city}
               onChange={handleChange}
               placeholder="Enter city"
             />
@@ -128,12 +152,16 @@ const UserFormModal: React.FC<UserFormModalProps> = ({
               id="image"
               name="image"
               type="file"
-              onChange={(e) => {
-                const file = e.target.files?.[0] || null;
-                setFormData((prev) => ({ ...prev, image: file }));
-              }}
-              placeholder="Select an image file"
+              accept="image/*"
+              onChange={(e) => setImageFile(e.target.files?.[0] || null)}
             />
+            {isEditMode &&
+              typeof formValues.image === "string" &&
+              !imageFile && (
+                <p className="text-sm text-muted-foreground">
+                  Current image will be kept
+                </p>
+              )}
           </div>
           <div className="space-y-2">
             <Label htmlFor="roleId">Role</Label>
@@ -142,9 +170,12 @@ const UserFormModal: React.FC<UserFormModalProps> = ({
                 label: role.name,
                 value: role.id,
               }))}
-              value={formData.roleId ? [formData.roleId] : []}
+              value={formValues.roleId ? [formValues.roleId] : []}
               onChange={(selected: string[]) =>
-                setFormData((prev) => ({ ...prev, roleId: selected[0] || "" }))
+                setFormValues((prev) => ({
+                  ...prev,
+                  roleId: selected[0] || "",
+                }))
               }
             />
           </div>
