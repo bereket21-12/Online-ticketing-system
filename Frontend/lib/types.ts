@@ -53,6 +53,7 @@ export type TicketType = {
   price: number;
   quantity: number;
   soldQuantity: number;
+  createdAt: string;
 };
 
 export type Ticket = {
