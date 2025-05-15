@@ -2,10 +2,8 @@
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { categories, venues } from "@/lib/dummy-data";
-import { Event } from "@/lib/types";
-
+import { Category, Event, Venue } from "@/lib/types";
+import { EventFormValues, eventFormSchema } from "@/lib/schema/eventFormSchema";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -25,52 +23,52 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
-// Form schema using zod
-const eventFormSchema = z.object({
-  title: z.string().min(2, { message: "Title must be at least 2 characters." }),
-  description: z
-    .string()
-    .min(10, { message: "Description must be at least 10 characters." }),
-  imageUrl: z.string().url({ message: "Please enter a valid URL." }),
-  date: z
-    .string()
-    .refine((val) => !isNaN(Date.parse(val)), {
-      message: "Invalid date format.",
-    }),
-  time: z.string(),
-  categoryId: z.string({ required_error: "Please select a category." }),
-  venueId: z.string({ required_error: "Please select a venue." }),
-  isFeatured: z.boolean().default(false),
-});
-
-type EventFormValues = z.infer<typeof eventFormSchema>;
+import useFetchEntity from "@/hooks/useFetchEntity";
+import useCreateEntity from "@/hooks/useCreateEntity";
 
 interface EventFormProps {
   event?: Event;
-  onSubmit: (data: EventFormValues) => void;
+  onSubmit?: (data: EventFormValues) => void; // Make onSubmit optional
+  onSuccess?: () => void; // Add success callback
 }
 
-export default function EventForm({ event, onSubmit }: EventFormProps) {
+export default function EventForm({
+  event,
+  onSubmit,
+  onSuccess,
+}: EventFormProps) {
+  const {
+    data: categories = [],
+    isLoading: categoryLoading,
+    error: categoryError,
+  } = useFetchEntity<Category[]>("category");
+
+  const {
+    data: venues = [],
+    isLoading: venueLoading,
+    error: venueError,
+  } = useFetchEntity<Venue[]>("venue");
+
+  const { mutate: createEvent, isPending: isCreating } =
+    useCreateEntity("event");
+
   const form = useForm<EventFormValues>({
     resolver: zodResolver(eventFormSchema),
     defaultValues: event
       ? {
           title: event.title,
           description: event.description,
-          imageUrl: event.imageUrl,
-          date: event.date.toISOString().split("T")[0],
-          time: event.time,
-          categoryId: event.categoryId,
-          venueId: event.venueId,
+          imageFile: undefined,
+          eventDateTime: event.eventDate,
+          categoryId: event.categoryId.toString(),
+          venueId: event.venueId.toString(),
           isFeatured: event.isFeatured,
         }
       : {
           title: "",
           description: "",
-          imageUrl: "",
-          date: new Date().toISOString().split("T")[0],
-          time: "19:00",
+          imageFile: undefined,
+          eventDateTime: new Date(),
           categoryId: "",
           venueId: "",
           isFeatured: false,
@@ -78,11 +76,28 @@ export default function EventForm({ event, onSubmit }: EventFormProps) {
   });
 
   function handleSubmit(data: EventFormValues) {
-    const processedData = {
-      ...data,
-      date: new Date(data.date).toISOString(),
-    };
-    onSubmit(processedData);
+    const formData = new FormData();
+    formData.append("name", data.title);
+    formData.append("description", data.description);
+    formData.append("eventDate", data.eventDateTime.toISOString());
+    formData.append("categoryId", data.categoryId);
+    formData.append("venueId", data.venueId);
+    formData.append("location", data.location);
+
+    if (data.imageFile) {
+      formData.append("image", data.imageFile);
+    }
+
+    if (onSubmit) {
+      onSubmit(data);
+    } else {
+      createEvent(formData, {
+        onSuccess: () => {
+          form.reset();
+          onSuccess?.();
+        },
+      });
+    }
   }
 
   return (
@@ -127,12 +142,28 @@ export default function EventForm({ event, onSubmit }: EventFormProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <FormField
             control={form.control}
-            name="date"
+            name="eventDateTime"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Event Date</FormLabel>
                 <FormControl>
-                  <Input type="date" {...field} />
+                  <Input
+                    type="date"
+                    value={
+                      field.value
+                        ? new Date(field.value).toISOString().slice(0, 10)
+                        : ""
+                    }
+                    onChange={(e) => {
+                      const dateValue = e.target.value
+                        ? new Date(e.target.value + "T00:00:00")
+                        : undefined;
+                      field.onChange(dateValue);
+                    }}
+                    onBlur={field.onBlur}
+                    name={field.name}
+                    ref={field.ref}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -141,13 +172,16 @@ export default function EventForm({ event, onSubmit }: EventFormProps) {
 
           <FormField
             control={form.control}
-            name="time"
+            name="location"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Event Time</FormLabel>
+                <FormLabel>Location</FormLabel>
                 <FormControl>
-                  <Input type="time" {...field} />
+                  <Input placeholder="Enter event location" {...field} />
                 </FormControl>
+                <FormDescription>
+                  Specify the location of the event.
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -157,22 +191,50 @@ export default function EventForm({ event, onSubmit }: EventFormProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <FormField
             control={form.control}
+            name="imageFile"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Event Image</FormLabel>
+                <FormControl>
+                  <Input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => field.onChange(e.target.files?.[0])}
+                  />
+                </FormControl>
+                <FormDescription>
+                  Upload an image for your event.
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
             name="categoryId"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Category</FormLabel>
                 <Select
                   onValueChange={field.onChange}
+                  value={field.value}
                   defaultValue={field.value}
                 >
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select a category" />
+                      <SelectValue placeholder="Select a category">
+                        {categories.find((c) => c.id.toString() === field.value)
+                          ?.name || "Select a category"}
+                      </SelectValue>
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {categories.map((category) => (
-                      <SelectItem key={category.id} value={category.id}>
+                    {categories.map((category: Category) => (
+                      <SelectItem
+                        key={category.id}
+                        value={category.id.toString()}
+                      >
                         {category.name}
                       </SelectItem>
                     ))}
@@ -191,16 +253,20 @@ export default function EventForm({ event, onSubmit }: EventFormProps) {
                 <FormLabel>Venue</FormLabel>
                 <Select
                   onValueChange={field.onChange}
+                  value={field.value}
                   defaultValue={field.value}
                 >
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select a venue" />
+                      <SelectValue placeholder="Select a venue">
+                        {venues.find((v) => v.id.toString() === field.value)
+                          ?.name || "Select a venue"}
+                      </SelectValue>
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {venues.map((venue) => (
-                      <SelectItem key={venue.id} value={venue.id}>
+                    {venues.map((venue: Venue) => (
+                      <SelectItem key={venue.id} value={venue.id.toString()}>
                         {venue.name}
                       </SelectItem>
                     ))}
@@ -216,8 +282,12 @@ export default function EventForm({ event, onSubmit }: EventFormProps) {
           <Button variant="outline" type="button">
             Cancel
           </Button>
-          <Button type="submit">
-            {event ? "Update Event" : "Create Event"}
+          <Button type="submit" disabled={isCreating}>
+            {event
+              ? "Update Event"
+              : isCreating
+              ? "Creating..."
+              : "Create Event"}
           </Button>
         </div>
       </form>
