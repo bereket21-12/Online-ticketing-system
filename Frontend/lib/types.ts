@@ -23,8 +23,7 @@ export type Event = {
   title: string;
   description: string;
   imageUrl: string;
-  date: Date;
-  time: string;
+  eventDate: Date;
   categoryId: string;
   category?: Category;
   venueId: string;
