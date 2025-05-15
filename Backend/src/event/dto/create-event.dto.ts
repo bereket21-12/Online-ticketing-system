@@ -24,11 +24,7 @@ export class CreateEventDto {
 
   @ApiProperty()
   @IsDateString()
-  date: Date;
-
-  @ApiProperty()
-  @IsDateString()
-  time: Date;
+  eventDate: Date;
 
   @ApiProperty()
   @ApiProperty()
