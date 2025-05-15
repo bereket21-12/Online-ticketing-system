@@ -11,8 +11,6 @@ import {
 import { format } from "date-fns";
 import {
   CalendarDays,
-  CheckCircle2,
-  Filter,
   MoreHorizontal,
   PencilIcon,
   PlusCircle,
@@ -28,10 +26,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { events } from "@/lib/dummy-data";
-import { Event } from "@/lib/types";
+import useFetchEntity from "@/hooks/useFetchEntity";
 
 export default function EventsPage() {
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -39,10 +35,17 @@ export default function EventsPage() {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = useState({});
 
-  // Define columns for event table
-  const columns: ColumnDef<Event>[] = [
+  // Fetch events from API
+  const {
+    data: events = [],
+    isLoading,
+    error,
+  } = useFetchEntity<any[]>("event");
+
+  // Define columns for event table (match API structure)
+  const columns: ColumnDef<any>[] = [
     {
-      accessorKey: "title",
+      accessorKey: "name",
       header: "Event",
       cell: ({ row }) => {
         const event = row.original;
@@ -50,13 +53,13 @@ export default function EventsPage() {
           <div className="flex items-center gap-2">
             <div className="w-10 h-10 rounded-md overflow-hidden">
               <img
-                src={event.imageUrl}
-                alt={event.title}
+                src={event.image}
+                alt={event.name}
                 className="w-full h-full object-cover"
               />
             </div>
             <div>
-              <div className="font-medium">{event.title}</div>
+              <div className="font-medium">{event.name}</div>
               <div className="text-xs text-muted-foreground">
                 ID: {event.id}
               </div>
@@ -66,17 +69,17 @@ export default function EventsPage() {
       },
     },
     {
-      accessorKey: "date",
+      accessorKey: "eventDate",
       header: "Date & Time",
       cell: ({ row }) => {
-        const date = new Date(row.original.date);
+        const date = new Date(row.original.eventDate);
         return (
           <div className="flex items-center gap-1">
             <CalendarDays className="h-4 w-4 text-muted-foreground" />
             <div>
               <div className="text-sm">{format(date, "MMM d, yyyy")}</div>
               <div className="text-xs text-muted-foreground">
-                {row.original.time}
+                {format(date, "HH:mm")}
               </div>
             </div>
           </div>
@@ -84,94 +87,19 @@ export default function EventsPage() {
       },
     },
     {
-      accessorKey: "venue.city",
+      accessorKey: "location",
       header: "Location",
-      cell: ({ row }) => {
-        return (
-          <div>
-            {row.original.venue?.city}, {row.original.venue?.state}
-          </div>
-        );
-      },
+      cell: ({ row }) => <div>{row.original.location}</div>,
     },
     {
-      accessorKey: "category.name",
-      header: "Category",
-      cell: ({ row }) => {
-        return <div>{row.original.category?.name}</div>;
-      },
+      accessorKey: "categoryId",
+      header: "Category ID",
+      cell: ({ row }) => <div>{row.original.categoryId}</div>,
     },
     {
-      accessorKey: "soldTickets",
-      header: "Tickets Sold",
-      cell: ({ row }) => {
-        const soldPercentage = Math.round(
-          (row.original.soldTickets / row.original.totalTickets) * 100
-        );
-        return (
-          <div>
-            <div className="text-sm">
-              {row.original.soldTickets} / {row.original.totalTickets}
-            </div>
-            <div className="w-full h-2 bg-secondary rounded-full mt-1">
-              <div
-                className={`h-full rounded-full ${
-                  soldPercentage >= 75 ? "bg-orange-500" : "bg-primary"
-                }`}
-                style={{ width: `${soldPercentage}%` }}
-              ></div>
-            </div>
-          </div>
-        );
-      },
-    },
-    {
-      accessorKey: "status",
-      header: "Status",
-      cell: ({ row }) => {
-        const isFeatured = row.original.isFeatured;
-        const date = new Date(row.original.date);
-        const isUpcoming = date >= new Date();
-        const soldPercentage = Math.round(
-          (row.original.soldTickets / row.original.totalTickets) * 100
-        );
-        const isSoldOut = soldPercentage >= 99;
-
-        return (
-          <div className="flex flex-wrap gap-2">
-            {isFeatured && (
-              <Badge
-                variant="outline"
-                className="bg-primary/10 text-primary border-primary/20"
-              >
-                Featured
-              </Badge>
-            )}
-            {isSoldOut ? (
-              <Badge
-                variant="outline"
-                className="bg-orange-500/10 text-orange-500 border-orange-500/20"
-              >
-                Sold Out
-              </Badge>
-            ) : isUpcoming ? (
-              <Badge
-                variant="outline"
-                className="bg-green-500/10 text-green-500 border-green-500/20"
-              >
-                Upcoming
-              </Badge>
-            ) : (
-              <Badge
-                variant="outline"
-                className="bg-muted text-muted-foreground"
-              >
-                Past
-              </Badge>
-            )}
-          </div>
-        );
-      },
+      accessorKey: "venueId",
+      header: "Venue ID",
+      cell: ({ row }) => <div>{row.original.venueId}</div>,
     },
     {
       accessorKey: "actions",
@@ -208,6 +136,15 @@ export default function EventsPage() {
     },
   ];
 
+  if (isLoading) {
+    return <div className="container py-8">Loading events...</div>;
+  }
+  if (error) {
+    return (
+      <div className="container py-8 text-red-500">Failed to load events.</div>
+    );
+  }
+
   return (
     <div className="container py-8">
       <div className="flex justify-between items-center mb-6">
@@ -230,7 +167,7 @@ export default function EventsPage() {
       <DataTable
         columns={columns}
         data={events}
-        searchColumn="title"
+        searchColumn="name"
         searchPlaceholder="Search events..."
       />
     </div>
