@@ -11,9 +11,9 @@ export class TicketService {
   async createTicket(data: CreateTicketDto): Promise<Ticket> {
     const ticket = await this.prisma.ticket.create({
       data: {
-        ...data,
         eventId: Number(data.eventId),
         userId: Number(data.userId),
+        ticketTypeId: Number(data.ticketType),
       },
     });
     return ticket;
@@ -39,11 +39,16 @@ export class TicketService {
   }
 
   async updateTicket(id: number, data: UpdateticketDto): Promise<Ticket> {
+    // Remove undefined fields from data
+    const filteredData = Object.fromEntries(
+      Object.entries(data).filter(([, v]) => v !== undefined),
+    );
+
     const newTicket = await this.prisma.ticket.update({
       where: {
         id: Number(id),
       },
-      data: data,
+      data: filteredData,
     });
 
     return newTicket;
