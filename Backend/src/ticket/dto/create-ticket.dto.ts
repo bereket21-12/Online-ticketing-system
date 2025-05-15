@@ -22,9 +22,4 @@ export class CreateTicketDto {
   @IsNotEmpty()
   @IsEnum(TicketType)
   ticketType: TicketType;
-
-  @ApiProperty()
-  @IsNumber()
-  @IsNotEmpty()
-  price: number;
 }
