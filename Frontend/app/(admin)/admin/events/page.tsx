@@ -40,7 +40,7 @@ export default function EventsPage() {
     data: events = [],
     isLoading,
     error,
-  } = useFetchEntity<any[]>("event");
+  } = useFetchEntity<Event[]>("event");
 
   // Define columns for event table (match API structure)
   const columns: ColumnDef<any>[] = [
