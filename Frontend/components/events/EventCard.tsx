@@ -24,18 +24,34 @@ export default function EventCard({
   variant = "default",
 }: EventCardProps) {
   const isFeatured = variant === "featured";
-  const timeToEvent = formatDistance(new Date(event.eventDate), new Date(), {
-    addSuffix: true,
-  });
+
+  // Validate eventDate
+  let timeToEvent = "";
+  if (event.eventDate) {
+    const eventDateObj = new Date(event.eventDate);
+    if (!isNaN(eventDateObj.getTime())) {
+      timeToEvent = formatDistance(eventDateObj, new Date(), {
+        addSuffix: true,
+      });
+    } else {
+      timeToEvent = "Invalid date";
+    }
+  } else {
+    timeToEvent = "Date not set";
+  }
+
   const soldPercentage = Math.round(
     (event.soldTickets / event.totalTickets) * 100
   );
 
   // Calculate lowest price from ticket types
-  const lowestPrice = event.ticketTypes.reduce(
-    (min, ticket) => (ticket.price < min ? ticket.price : min),
-    event.ticketTypes[0].price
-  );
+  const lowestPrice =
+    event.ticketTypes && event.ticketTypes.length > 0
+      ? event.ticketTypes.reduce(
+          (min, ticket) => (ticket.price < min ? ticket.price : min),
+          event.ticketTypes[0].price
+        )
+      : 0;
 
   return (
     <Card
@@ -87,7 +103,7 @@ export default function EventCard({
         </CardTitle>
         <CardDescription className="flex items-center gap-1 text-xs">
           <CalendarDays className="h-3 w-3" />
-          {formatEventDate(event.eventDate)}
+          {event.eventDate ? formatEventDate(event.eventDate) : "No date"}
         </CardDescription>
       </CardHeader>
 
