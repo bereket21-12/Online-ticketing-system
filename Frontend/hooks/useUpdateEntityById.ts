@@ -8,7 +8,10 @@ const useUpdateEntityById = <T>(path: string) => {
 
   return useMutation({
     mutationFn: async ({ id, formData }: { id: string; formData: T }) => {
-      const method = path.startsWith("users") ? "put" : "patch";
+      const method =
+        path.startsWith("users") || path.startsWith("tickettype")
+          ? "put"
+          : "patch";
       const response = await axiosClient[method](`/${path}/${id}`, formData);
       return response;
     },
