@@ -8,10 +8,13 @@ export class TickettypeService {
   constructor(private prisma: PrismaService) {}
 
   async createTicketType(ticketType: CreateTicketTypeDto): Promise<TicketType> {
+    const { eventId, ...rest } = ticketType;
     const newTicketType = await this.prisma.ticketType.create({
       data: {
-        ...ticketType,
-        eventId: Number(ticketType.eventId),
+        ...rest,
+        event: {
+          connect: { id: Number(eventId) },
+        },
       },
     });
     return newTicketType;
