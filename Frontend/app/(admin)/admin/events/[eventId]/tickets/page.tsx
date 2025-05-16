@@ -91,8 +91,17 @@ export default function ManageTicketsPage() {
       return;
     }
 
+    if (!eventId || isNaN(Number(eventId))) {
+      toast({
+        title: "Invalid Event ID",
+        description: "Event ID is missing or invalid.",
+        variant: "destructive",
+      });
+      return;
+    }
     createTicket({
       ...newTicket,
+      eventId: Number(eventId),
       price: Number(newTicket.price),
       quantity: Number(newTicket.quantity),
     });
@@ -101,7 +110,7 @@ export default function ManageTicketsPage() {
   const openEditModal = (ticket: TicketType) => {
     setTicketToEdit(ticket);
     setEditTicket({
-      eventId: ticket.eventId,
+      eventId: Number(ticket.eventId),
       name: ticket.name,
       type: ticket.type,
       price: Number(ticket.price),
@@ -137,7 +146,7 @@ export default function ManageTicketsPage() {
     );
   };
 
-  const handleDeleteTicket = (id: number) => {
+  const handleDeleteTicket = (id: string) => {
     setDeleteId(String(id));
     deleteTicket(String(id), {
       onSuccess: () => {
