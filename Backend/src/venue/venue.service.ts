@@ -36,7 +36,7 @@ export class VenueService {
   async findOne(id: number): Promise<Venue> {
     const venue = await this.prisma.venue.findUnique({
       where: {
-        id,
+        id: Number(id),
       },
     });
     if (!venue) {
@@ -61,7 +61,7 @@ export class VenueService {
     const { name, address, capacity } = updateVenueDto;
     const updatedVenue = await this.prisma.venue.update({
       where: {
-        id,
+        id: Number(id),
       },
       data: {
         name,
