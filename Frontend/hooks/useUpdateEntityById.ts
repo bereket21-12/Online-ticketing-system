@@ -12,7 +12,7 @@ const useUpdateEntityById = <T>(path: string) => {
         path.startsWith("users") || path.startsWith("tickettype")
           ? "put"
           : "patch";
-      const response = await axiosClient[method](`/${path}/${id}`, formData);
+      const response = await axiosClient["put"](`/${path}/${id}`, formData);
       return response;
     },
     onSuccess: () => {
