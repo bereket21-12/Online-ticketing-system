@@ -21,7 +21,7 @@ export class CategoryService {
   async findOne(id: number) {
     const category = await this.prisma.category.findUnique({
       where: {
-        id,
+        id: Number(id),
       },
     });
     if (!category) {
@@ -33,7 +33,7 @@ export class CategoryService {
   async update(id: number, name: string) {
     const updatedCategory = await this.prisma.category.update({
       where: {
-        id,
+        id: Number(id),
       },
       data: {
         name,
@@ -44,7 +44,7 @@ export class CategoryService {
   async remove(id: number) {
     const deletedCategory = await this.prisma.category.delete({
       where: {
-        id,
+        id: Number(id),
       },
     });
     return deletedCategory;
