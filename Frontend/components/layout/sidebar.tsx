@@ -51,6 +51,12 @@ export function AdminSidebar({
             <NavLink href="/admin/venues" icon={<MapPin className="h-4 w-4" />}>
               Venues
             </NavLink>
+            <NavLink
+              href="/admin/categories"
+              icon={<MapPin className="h-4 w-4" />}
+            >
+              Ticket Categories
+            </NavLink>
           </div>
         </div>
       </div>
