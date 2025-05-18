@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { CalendarDays, MapPin, Search } from "lucide-react";
 import {
   filterEvents,
-  getUpcomingEvents,
   categories,
   venues,
   formatEventDate,
@@ -29,12 +28,57 @@ import {
 } from "@/components/ui/popover";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import useFetchEntity from "@/hooks/useFetchEntity";
 
 export default function EventsPage() {
-  const allEvents = getUpcomingEvents();
-  const [filteredEvents, setFilteredEvents] = useState<Event[]>(allEvents);
+  // Fetch events from backend
+  const {
+    data: backendEvents = [],
+    isLoading,
+    error,
+  } = useFetchEntity<any[]>("event");
+
+  // Transform backend events to frontend Event type
+  const allEvents: Event[] = useMemo(() => {
+    return backendEvents.map((e) => ({
+      id: String(e.id),
+      title: e.name,
+      description: e.description,
+      imageUrl: e.image,
+      eventDate: new Date(e.eventDate),
+      categoryId: String(e.categoryId),
+      category: e.category
+        ? { id: String(e.category.id), name: e.category.name }
+        : undefined,
+      venueId: String(e.venueId),
+      venue: e.venue
+        ? {
+            id: String(e.venue.id),
+            name: e.venue.name,
+            address: e.venue.address,
+            city: e.venue.city || e.location || "",
+            state: e.venue.state || "",
+            postalCode: e.venue.postalCode || "",
+            country: e.venue.country || "",
+            capacity: e.venue.capacity || 0,
+          }
+        : undefined,
+      ticketTypes: e.ticketTypes || [],
+      totalTickets: e.totalTickets || 0,
+      soldTickets: e.soldTickets || 0,
+      isFeatured: e.isFeatured || false,
+      createdAt: new Date(e.createdAt),
+      updatedAt: new Date(e.updatedAt),
+    }));
+  }, [backendEvents]);
+
   const [filters, setFilters] = useState<EventFilters>({});
   const [date, setDate] = useState<Date | undefined>(undefined);
+
+  // Memoize filtered events to avoid unnecessary recalculations
+  const filteredEvents = useMemo(() => {
+    return filterEvents(allEvents, filters);
+  }, [allEvents, filters]);
 
   // Update filters
   const updateFilters = (key: keyof EventFilters, value: any) => {
@@ -47,12 +91,6 @@ export default function EventsPage() {
     }
   };
 
-  // Apply filters when they change
-  useEffect(() => {
-    const filtered = filterEvents(allEvents, filters);
-    setFilteredEvents(filtered);
-  }, [filters]);
-
   // Update date filter
   const handleDateSelect = (date: Date | undefined) => {
     setDate(date);
@@ -64,6 +102,23 @@ export default function EventsPage() {
     setFilters({});
     setDate(undefined);
   };
+
+  // Add loading and error states
+  if (isLoading) {
+    return (
+      <div className="container py-16 text-center">
+        <h1 className="text-2xl font-bold mb-4">Loading events...</h1>
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <div className="container py-16 text-center">
+        <h1 className="text-2xl font-bold mb-4">Failed to load events</h1>
+        <p className="text-muted-foreground">Please try again later.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="container py-8 flex flex-1 justify-center items-center">
@@ -175,7 +230,7 @@ export default function EventsPage() {
           {/* Group events by month */}
           {Object.entries(
             filteredEvents.reduce<Record<string, Event[]>>((acc, event) => {
-              const month = format(new Date(event.date), "MMMM yyyy");
+              const month = format(new Date(event.eventDate), "MMMM yyyy");
               if (!acc[month]) {
                 acc[month] = [];
               }
