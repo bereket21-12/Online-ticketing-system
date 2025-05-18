@@ -86,7 +86,7 @@ export default function EventCard({
               {event.category?.name}
             </Badge>
             <div className="text-sm font-medium text-primary-foreground bg-primary/90 px-3 py-1 rounded-full backdrop-blur-sm">
-              From ${lowestPrice.toFixed(2)}
+              From ${lowestPrice}
             </div>
           </div>
         </div>
