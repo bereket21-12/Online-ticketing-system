@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SessionHandler from "@/lib/SessionHandler";
+import QueryProvider from "@/components/queryProvider";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -28,11 +29,13 @@ export default async function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            <div className="flex flex-col min-h-screen  ">
-              <Header />
-              <main className="flex-1 ">{children}</main>
-              <Footer />
-            </div>
+            <QueryProvider>
+              <div className="flex flex-col min-h-screen  ">
+                <Header />
+                <main className="flex-1 ">{children}</main>
+                <Footer />
+              </div>
+            </QueryProvider>
           </ThemeProvider>
         </SessionHandler>
       </body>
