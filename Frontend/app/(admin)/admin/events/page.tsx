@@ -28,19 +28,34 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 import useFetchEntity from "@/hooks/useFetchEntity";
+import useDeleteEntity from "@/hooks/useDeleteEntity";
+import { EventDeleteDialog } from "@/components/events/EventDeleteDialog";
 
 export default function EventsPage() {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = useState({});
-
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [currentEvent, setCurrentEvent] = useState<Event | null>(null);
   // Fetch events from API
   const {
     data: events = [],
     isLoading,
     error,
   } = useFetchEntity<Event[]>("event");
+  const deleteEvent = useDeleteEntity("event");
+
+  const handleDeleteClick = (eventId: string) => {
+    setCurrentEvent(events.find((e) => e.id === eventId) || null);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleDeleteConfirm = () => {
+    if (currentEvent) {
+      deleteEvent.mutate(currentEvent.id);
+    }
+  };
 
   // Define columns for event table (match API structure)
   const columns: ColumnDef<any>[] = [
@@ -126,8 +141,11 @@ export default function EventsPage() {
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>
-                <TrashIcon className="mr-2 h-4 w-4" /> Delete Event
+              <DropdownMenuItem
+                className="text-destructive"
+                onClick={() => handleDeleteClick(event.id)}
+              >
+                <TrashIcon className="mr-2 h-4 w-4" /> Delete
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -169,6 +187,13 @@ export default function EventsPage() {
         data={events}
         searchColumn="name"
         searchPlaceholder="Search events..."
+      />
+
+      <EventDeleteDialog
+        open={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+        event={currentEvent}
+        onConfirm={handleDeleteConfirm}
       />
     </div>
   );
