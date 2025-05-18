@@ -27,13 +27,24 @@ export class EventService {
     return newEvent;
   }
   async findAll(): Promise<Event[]> {
-    const events = await this.prisma.event.findMany();
+    const events = await this.prisma.event.findMany({
+      include: {
+        category: true,
+        venue: true,
+        ticketTypes: true,
+      },
+    });
     return events;
   }
   async findOne(id: number): Promise<Event> {
     const event = await this.prisma.event.findUnique({
       where: {
         id: Number(id),
+      },
+      include: {
+        category: true,
+        venue: true,
+        ticketTypes: true,
       },
     });
     if (!event) {
