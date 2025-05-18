@@ -14,7 +14,7 @@ import {
   Users,
 } from "lucide-react";
 
-import { events } from "@/lib/dummy-data";
+import useFetchEntity from "@/hooks/useFetchEntity";
 import { Event, TicketType, TicketTypeEnum } from "@/lib/types";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Badge } from "@/components/ui/badge";
@@ -35,9 +35,55 @@ export default function EventPage({ params }: { params: { id: string } }) {
     setIsClient(true);
   }, []);
 
-  const event = events.find((e) => e.id === params.id);
+  // Fetch event detail from backend
+  const {
+    data: eventData,
+    isLoading,
+    error,
+  } = useFetchEntity<any>(`event/${params.id}`);
 
-  if (!event) {
+  // Map backend event to frontend Event type
+  const event: Event | undefined = eventData
+    ? {
+        id: String(eventData.id),
+        title: eventData.name,
+        description: eventData.description,
+        imageUrl: eventData.image,
+        eventDate: new Date(eventData.eventDate),
+        categoryId: String(eventData.categoryId),
+        category: eventData.category
+          ? { id: String(eventData.category.id), name: eventData.category.name }
+          : undefined,
+        venueId: String(eventData.venueId),
+        venue: eventData.venue
+          ? {
+              id: String(eventData.venue.id),
+              name: eventData.venue.name,
+              address: eventData.venue.address,
+              city: eventData.venue.city || eventData.location || "",
+              state: eventData.venue.state || "",
+              postalCode: eventData.venue.postalCode || "",
+              country: eventData.venue.country || "",
+              capacity: eventData.venue.capacity || 0,
+            }
+          : undefined,
+        ticketTypes: eventData.ticketTypes || [],
+        totalTickets: eventData.totalTickets || 0,
+        soldTickets: eventData.soldTickets || 0,
+        isFeatured: eventData.isFeatured || false,
+        createdAt: new Date(eventData.createdAt),
+        updatedAt: new Date(eventData.updatedAt),
+      }
+    : undefined;
+
+  if (isLoading) {
+    return (
+      <div className="container py-16 text-center">
+        <h1 className="text-2xl font-bold mb-4">Loading event...</h1>
+      </div>
+    );
+  }
+  if (error || !event) {
     return (
       <div className="container py-16 text-center">
         <h1 className="text-3xl font-bold mb-4">Event Not Found</h1>
@@ -51,9 +97,10 @@ export default function EventPage({ params }: { params: { id: string } }) {
     );
   }
 
-  const soldPercentage = Math.round(
-    (event.soldTickets / event.totalTickets) * 100
-  );
+  // Only define these if event is defined
+  const soldPercentage = event
+    ? Math.round((event.soldTickets / event.totalTickets) * 100)
+    : 0;
   const isAlmostSoldOut = soldPercentage >= 75;
   const isSoldOut = soldPercentage >= 99;
 
@@ -68,7 +115,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
   };
 
   const calculateTotal = (): number => {
-    if (!selectedTicketType) return 0;
+    if (!selectedTicketType || !event) return 0;
     const ticketType = event.ticketTypes.find(
       (t: TicketType) => t.id === selectedTicketType
     );
@@ -76,7 +123,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
   };
 
   const handleCheckout = () => {
-    if (!selectedTicketType || !isClient) return;
+    if (!selectedTicketType || !isClient || !event) return;
 
     localStorage.setItem(
       "checkoutDetails",
@@ -114,7 +161,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
                 <div className="flex flex-wrap gap-4 text-sm text-white/90">
                   <div className="flex items-center gap-1">
                     <CalendarDays className="h-4 w-4" />
-                    {format(new Date(event.date), "EEE, MMMM d, yyyy")}
+                    {format(new Date(event.eventDate), "EEE, MMMM d, yyyy")}
                   </div>
                   <div className="flex items-center gap-1">
                     <Clock className="h-4 w-4" />
