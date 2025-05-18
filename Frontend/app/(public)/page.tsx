@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { CalendarDays, Clock, MapPin, Search, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,16 +13,89 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import EventCard from "@/components/events/EventCard";
-import {
-  getFeaturedEvents,
-  getUpcomingEvents,
-  categories,
-  venues,
-} from "@/lib/dummy-data";
+import { categories, venues } from "@/lib/dummy-data";
+import useFetchEntity from "@/hooks/useFetchEntity";
+import { Event } from "@/lib/types";
+import { useMemo } from "react";
 
 export default function Home() {
-  const featuredEvents = getFeaturedEvents(3);
-  const upcomingEvents = getUpcomingEvents(6);
+  // Fetch events from backend
+  const {
+    data: backendEvents = [],
+    isLoading,
+    error,
+  } = useFetchEntity<any[]>("event");
+
+  // Transform backend events to frontend Event type
+  const allEvents: Event[] = useMemo(() => {
+    return backendEvents.map((e) => ({
+      id: String(e.id),
+      title: e.name,
+      description: e.description,
+      imageUrl: e.image,
+      eventDate: new Date(e.eventDate),
+      categoryId: String(e.categoryId),
+      category: e.category
+        ? { id: String(e.category.id), name: e.category.name }
+        : undefined,
+      venueId: String(e.venueId),
+      venue: e.venue
+        ? {
+            id: String(e.venue.id),
+            name: e.venue.name,
+            address: e.venue.address,
+            city: e.venue.city || e.location || "",
+            state: e.venue.state || "",
+            postalCode: e.venue.postalCode || "",
+            country: e.venue.country || "",
+            capacity: e.venue.capacity || 0,
+          }
+        : undefined,
+      ticketTypes: e.ticketTypes || [],
+      totalTickets: e.totalTickets || 0,
+      soldTickets: e.soldTickets || 0,
+      isFeatured: e.isFeatured || false,
+      createdAt: new Date(e.createdAt),
+      updatedAt: new Date(e.updatedAt),
+    }));
+  }, [backendEvents]);
+
+  // Get featured and upcoming events
+  const featuredEvents = useMemo(() => {
+    return (
+      allEvents
+        // .filter((event) => event.isFeatured)
+        .sort((a, b) => a.eventDate.getTime() - b.eventDate.getTime())
+        .slice(0, 3)
+    );
+  }, [allEvents]);
+
+  const upcomingEvents = useMemo(() => {
+    const now = new Date();
+    return (
+      allEvents
+        // .filter((event) => event.eventDate > now)
+        .sort((a, b) => a.eventDate.getTime() - b.eventDate.getTime())
+        .slice(0, 6)
+    );
+  }, [allEvents]);
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col min-h-screen items-center justify-center">
+        <h1 className="text-2xl font-bold mb-4">Loading events...</h1>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col min-h-screen items-center justify-center">
+        <h1 className="text-2xl font-bold mb-4">Failed to load events</h1>
+        <p className="text-muted-foreground">Please try again later.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -143,8 +218,8 @@ export default function Home() {
       </section>
 
       {/* Featured Events */}
-      <section className="py-20 relative bg-background px-40">
-        <div className="container px-4 sm:px-6">
+      <section className="py-20 relative bg-background px-4 sm:px-6 lg:px-8">
+        <div className="container">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12">
             <div className="max-w-2xl">
               <h2 className="text-3xl md:text-4xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-500">
@@ -169,8 +244,6 @@ export default function Home() {
               <div
                 key={event.id}
                 className="relative group overflow-hidden rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300"
-                data-aos="fade-up"
-                data-aos-delay={index * 100}
               >
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 <EventCard event={event} variant="featured" />
@@ -181,8 +254,8 @@ export default function Home() {
       </section>
 
       {/* Browse by Category */}
-      <section className="py-20 bg-gradient-to-b from-background to-muted/10 px-40">
-        <div className="container px-4 sm:px-6">
+      <section className="py-20 bg-gradient-to-b from-background to-muted/10 px-4 sm:px-6 lg:px-8">
+        <div className="container">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
               <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-500">
@@ -214,24 +287,19 @@ export default function Home() {
             <TabsContent value="upcoming" className="mt-0">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                 {upcomingEvents.map((event) => (
-                  <EventCard
-                    key={event.id}
-                    event={event}
-                    // className="hover:scale-[1.02] transition-transform duration-300"
-                  />
+                  <EventCard key={event.id} event={event} />
                 ))}
               </div>
             </TabsContent>
 
-            {/* Other tab contents remain the same */}
-            {/* ... */}
+            {/* Other tab contents would go here */}
           </Tabs>
         </div>
       </section>
 
       {/* How It Works */}
-      <section className="py-20 bg-gradient-to-b from-muted/10 to-background px-40">
-        <div className="container px-4 sm:px-6">
+      <section className="py-20 bg-gradient-to-b from-muted/10 to-background px-4 sm:px-6 lg:px-8">
+        <div className="container">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
               <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-500">
@@ -267,8 +335,6 @@ export default function Home() {
               <div
                 key={index}
                 className="bg-card p-8 rounded-xl border border-muted shadow-sm hover:shadow-md transition-shadow duration-300 group"
-                data-aos="fade-up"
-                data-aos-delay={index * 100}
               >
                 <div className="h-16 w-16 flex items-center justify-center rounded-full bg-primary/10 text-primary mb-6 group-hover:bg-primary/20 transition-colors duration-300">
                   {step.icon}
