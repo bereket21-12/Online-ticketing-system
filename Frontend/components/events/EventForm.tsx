@@ -28,8 +28,8 @@ import useCreateEntity from "@/hooks/useCreateEntity";
 
 interface EventFormProps {
   event?: Event;
-  onSubmit?: (data: EventFormValues) => void; // Make onSubmit optional
-  onSuccess?: () => void; // Add success callback
+  onSubmit?: (data: EventFormValues) => void;
+  onSuccess?: () => void;
 }
 
 export default function EventForm({
@@ -77,7 +77,7 @@ export default function EventForm({
 
   function handleSubmit(data: EventFormValues) {
     const formData = new FormData();
-    formData.append("name", data.title);
+    formData.append("title", data.title);
     formData.append("description", data.description);
     formData.append("eventDate", data.eventDateTime.toISOString());
     formData.append("categoryId", data.categoryId);
