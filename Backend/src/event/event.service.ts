@@ -55,7 +55,7 @@ export class EventService {
   async findAllByName(name: string): Promise<Event[]> {
     const events = await this.prisma.event.findMany({
       where: {
-        name: {
+        title: {
           contains: name,
         },
       },
