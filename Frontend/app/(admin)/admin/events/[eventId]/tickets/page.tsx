@@ -53,7 +53,7 @@ export default function ManageTicketsPage() {
     isLoading: isFetching,
     error: fetchError,
     refetch: refetchTickets,
-  } = useFetchEntity<TicketType>("tickettype", {
+  } = useFetchEntity<TicketType>(`tickettype/event/${eventId}`, {
     eventId: eventId,
   });
 
