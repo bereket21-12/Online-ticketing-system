@@ -11,7 +11,7 @@ export class EventDto {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  name: string;
+  title: string;
 
   @ApiProperty()
   @IsString()
