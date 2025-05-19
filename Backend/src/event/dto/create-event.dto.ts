@@ -10,7 +10,7 @@ export class CreateEventDto {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  name: string;
+  title: string;
 
   @ApiProperty()
   @IsString()
