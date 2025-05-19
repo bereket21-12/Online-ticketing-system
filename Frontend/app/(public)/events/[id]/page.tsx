@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, use } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -24,6 +24,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format } from "date-fns";
 
 export default function EventPage({ params }: { params: { id: string } }) {
+  // Unwrap the params promise
+  const { id } = use(params);
   const router = useRouter();
   const [selectedTicketType, setSelectedTicketType] = useState<string | null>(
     null
@@ -40,9 +42,9 @@ export default function EventPage({ params }: { params: { id: string } }) {
     data: eventData,
     isLoading,
     error,
-  } = useFetchEntity<any>(`event/${params.id}`);
+  } = useFetchEntity<any>(`event/${id}`); // Use the unwrapped id
 
-  // Map backend event to frontend Event type
+  // Rest of your component remains the same...
   const event: Event | undefined = eventData
     ? {
         id: String(eventData.id),
@@ -349,7 +351,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
 
                           <div className="flex flex-col items-end mt-4 sm:mt-0">
                             <div className="text-lg font-semibold">
-                              ${ticketType.price.toFixed(2)}
+                              ${ticketType.price}
                             </div>
                             <div className="mt-2">
                               <Button
@@ -418,7 +420,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
                                   {ticketType.name}
                                 </div>
                                 <div className="text-xs text-muted-foreground">
-                                  ${ticketType.price.toFixed(2)}
+                                  ${ticketType.price}
                                 </div>
                               </div>
                               {!isAvailable && (
@@ -466,11 +468,9 @@ export default function EventPage({ params }: { params: { id: string } }) {
                         <span className="text-muted-foreground">Price</span>
                         <span>
                           $
-                          {(
-                            event.ticketTypes.find(
-                              (t) => t.id === selectedTicketType
-                            )?.price || 0
-                          ).toFixed(2)}{" "}
+                          {event.ticketTypes.find(
+                            (t) => t.id === selectedTicketType
+                          )?.price || 0}{" "}
                           x {quantity}
                         </span>
                       </div>
@@ -478,11 +478,11 @@ export default function EventPage({ params }: { params: { id: string } }) {
                         <span className="text-muted-foreground">
                           Service Fee
                         </span>
-                        <span>${(calculateTotal() * 0.1).toFixed(2)}</span>
+                        <span>${calculateTotal() * 0.1}</span>
                       </div>
                       <div className="flex justify-between font-semibold text-lg">
                         <span>Total</span>
-                        <span>${(calculateTotal() * 1.1).toFixed(2)}</span>
+                        <span>${calculateTotal() * 1.1}</span>
                       </div>
                     </div>
                   )}
