@@ -30,7 +30,7 @@ export default function Home() {
   const allEvents: Event[] = useMemo(() => {
     return backendEvents.map((e) => ({
       id: String(e.id),
-      title: e.name,
+      title: e.title,
       description: e.description,
       imageUrl: e.image,
       eventDate: new Date(e.eventDate),
@@ -269,13 +269,13 @@ export default function Home() {
 
           <Tabs defaultValue="upcoming" className="w-full">
             <div className="flex justify-center mb-12">
-              <TabsList className="bg-muted/50 p-1 rounded-xl">
+              <TabsList className="bg-muted/50 dark:bg-zinc-800 p-1 rounded-xl">
                 {["upcoming", "concerts", "sports", "theater", "festivals"].map(
                   (tab) => (
                     <TabsTrigger
                       key={tab}
                       value={tab}
-                      className="px-6 py-2 rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                      className="px-6 py-2 rounded-lg data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm dark:data-[state=active]:bg-zinc-900 dark:data-[state=active]:text-white text-zinc-800 dark:text-zinc-200"
                     >
                       {tab.charAt(0).toUpperCase() + tab.slice(1)}
                     </TabsTrigger>
