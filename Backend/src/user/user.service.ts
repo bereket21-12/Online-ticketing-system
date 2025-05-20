@@ -51,7 +51,7 @@ export class UsersService {
     return user;
   }
 
-  async findById(id: number): Promise<User> {
+  async findById(id: string): Promise<User> {
     const user = await this.prisma.user.findUnique({
       where: {
         id: Number(id),
@@ -63,7 +63,22 @@ export class UsersService {
     return user;
   }
 
+  async findByUsername(email: string): Promise<User> {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        email: email,
+      },
+    });
+    if (!user) {
+      throw new Error(`User with email ${email} not found`);
+    }
+    return user;
+  }
+
   async findoneByEmail(email: string): Promise<User> {
+    if (!email) {
+      throw new Error('Email must be provided to findoneByEmail');
+    }
     const user = await this.prisma.user.findUnique({
       where: {
         email: email,
