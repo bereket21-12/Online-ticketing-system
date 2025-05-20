@@ -26,14 +26,21 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
+import useCreateEntity from "@/hooks/useCreateEntity";
 
 // Form validation schema
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
   email: z.string().email({ message: "Please enter a valid email address." }),
-  password: z.string().min(8, { message: "Password must be at least 8 characters." }),
-  role: z.string({ required_error: "Please select a role." }),
-  terms: z.boolean().refine(val => val === true, {
+  password: z
+    .string()
+    .min(8, { message: "Password must be at least 8 characters." }),
+  image: z
+    .any()
+    .refine((file) => file instanceof File, { message: "Image is required." }),
+  phone: z.string().optional(),
+  city: z.string().optional(),
+  terms: z.boolean().refine((val) => val === true, {
     message: "You must agree to the terms and conditions.",
   }),
 });
@@ -41,7 +48,8 @@ const formSchema = z.object({
 export default function RegisterPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
-  
+  const createUser = useCreateEntity<FormData>("users");
+
   // Initialize form
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -49,23 +57,32 @@ export default function RegisterPage() {
       name: "",
       email: "",
       password: "",
-      role: "",
+      image: undefined,
+      phone: "",
+      city: "",
       terms: false,
     },
   });
 
   // Form submission handler
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    
-    // Simulate API call
-    setTimeout(() => {
-      console.log(values);
+    try {
+      const formData = new FormData();
+      formData.append("name", values.name);
+      formData.append("email", values.email);
+      formData.append("password", values.password);
+      formData.append("image", values.image);
+      if (values.phone) formData.append("phone", values.phone);
+      if (values.city) formData.append("city", values.city);
+      // roleId is ignored as per user request
+      await createUser.mutateAsync(formData);
+      router.push("/auth/login");
+    } catch (e) {
+      // error handled by useCreateEntity
+    } finally {
       setIsLoading(false);
-      
-      // Redirect to dashboard
-      router.push("/dashboard");
-    }, 1000);
+    }
   }
 
   return (
@@ -100,7 +117,6 @@ export default function RegisterPage() {
                   </FormItem>
                 )}
               />
-              
               <FormField
                 control={form.control}
                 name="email"
@@ -114,7 +130,6 @@ export default function RegisterPage() {
                   </FormItem>
                 )}
               />
-              
               <FormField
                 control={form.control}
                 name="password"
@@ -122,35 +137,59 @@ export default function RegisterPage() {
                   <FormItem>
                     <FormLabel>Password</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="Create a password" {...field} />
+                      <Input
+                        type="password"
+                        placeholder="Create a password"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              
               <FormField
                 control={form.control}
-                name="role"
+                name="image"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>I am registering as a</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select your role" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="attendee">Event Attendee</SelectItem>
-                        <SelectItem value="organizer">Event Organizer</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <FormLabel>Profile Image</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => field.onChange(e.target.files?.[0])}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              
+              <FormField
+                control={form.control}
+                name="phone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Phone (optional)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Phone number" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="city"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>City (optional)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="City" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={form.control}
                 name="terms"
@@ -165,11 +204,17 @@ export default function RegisterPage() {
                     <div className="space-y-1 leading-none">
                       <FormLabel>
                         I agree to the{" "}
-                        <Link href="/terms" className="text-primary hover:underline">
+                        <Link
+                          href="/terms"
+                          className="text-primary hover:underline"
+                        >
                           terms of service
                         </Link>{" "}
                         and{" "}
-                        <Link href="/privacy" className="text-primary hover:underline">
+                        <Link
+                          href="/privacy"
+                          className="text-primary hover:underline"
+                        >
                           privacy policy
                         </Link>
                       </FormLabel>
@@ -178,13 +223,18 @@ export default function RegisterPage() {
                   </FormItem>
                 )}
               />
-              
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? "Creating account..." : "Create Account"}
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={isLoading || createUser.isPending}
+              >
+                {isLoading || createUser.isPending
+                  ? "Creating account..."
+                  : "Create Account"}
               </Button>
             </form>
           </Form>
-          
+
           <div className="mt-6">
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
@@ -196,7 +246,7 @@ export default function RegisterPage() {
                 </span>
               </div>
             </div>
-            
+
             <div className="mt-6 grid grid-cols-2 gap-4">
               <Button variant="outline" className="w-full">
                 <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
@@ -220,14 +270,18 @@ export default function RegisterPage() {
                 Google
               </Button>
               <Button variant="outline" className="w-full">
-                <svg className="mr-2 h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                <svg
+                  className="mr-2 h-4 w-4"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
                 </svg>
                 Facebook
               </Button>
             </div>
           </div>
-          
+
           <div className="mt-6 text-center text-sm">
             Already have an account?{" "}
             <Link href="/auth/login" className="text-primary hover:underline">
