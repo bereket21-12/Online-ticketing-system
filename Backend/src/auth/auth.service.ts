@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { UsersService } from '../user/user.service';
 import { JwtService } from '@nestjs/jwt';
-
+import { User } from '@prisma/client';
+import { JWT_SECRET } from '../../config/config';
+import * as bcrypt from 'bcrypt';
 @Injectable()
 export class AuthService {
   constructor(
@@ -9,89 +11,56 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
-  async validateUser(username: string, pass: string): Promise<any> {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    const user = await this.usersService.findoneByEmail(username);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    if (user && user.password === pass) {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unused-vars
-      const { password, ...result } = user;
-      return result;
+  async validateUser(email: string, pass?: string): Promise<any> {
+    const user: User | null = await this.usersService.findoneByEmail(email);
+
+    if (!user) {
+      return null;
     }
-    return null;
+
+    const isPasswordValid =
+      pass && user.password ? await bcrypt.compare(pass, user.password) : false;
+    if (!isPasswordValid) {
+      throw new Error('Invalid password');
+    }
+
+    const { ...result } = user;
+    return result;
   }
 
-  login(user: any) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
-    const payload = { username: user?.username, sub: user.userId };
+  async login(user: { email?: string; userId: string }, byId: boolean = false) {
+    if (!user || !user.userId) {
+      throw new Error('Invalid user object passed to login method');
+    }
+
+    // If byId, fetch user by ID to get the email
+    if (byId) {
+      const fetchedUser = await this.usersService.findById(user.userId);
+      if (!fetchedUser) {
+        throw new Error('User not found');
+      }
+      user.email = fetchedUser.email;
+    }
+
+    const accessPayload = { email: user.email, sub: user.userId };
+    const refreshPayload = { sub: user.userId };
+    const idPayload = {
+      email: user.email,
+      userId: user.userId,
+      issuedAt: Date.now(),
+    };
+
     return {
-      access_token: this.jwtService.sign(payload),
+      access_token: this.jwtService.sign(accessPayload, {
+        expiresIn: '15m',
+      }),
+      id_token: this.jwtService.sign(idPayload, {
+        expiresIn: '1h',
+      }),
+      refresh_token: this.jwtService.sign(refreshPayload, {
+        expiresIn: '7d',
+        secret: JWT_SECRET || 'default',
+      }),
     };
   }
 }
-
-// import { Injectable, UnauthorizedException } from '@nestjs/common';
-// import { UsersService } from '../user/user.service';
-// import { JwtService } from '@nestjs/jwt';
-
-// @Injectable()
-// export class AuthService {
-//   constructor(
-//     private usersService: UsersService,
-//     private jwtService: JwtService,
-//   ) {}
-
-//   async validateUser(username: string, pass: string): Promise<any> {
-//     const user = await this.usersService.findOne(username);
-//     if (user && user.password === pass) {
-//       const { password, ...result } = user;
-//       return result;
-//     }
-//     return null;
-//   }
-
-//   async login(user: any) {
-//     const payload = { username: user.username, sub: user.userId };
-
-//     const accessToken = this.jwtService.sign(payload, {
-//       secret: process.env.JWT_ACCESS_SECRET,
-//       expiresIn: '15m',
-//     });
-
-//     const refreshToken = this.jwtService.sign(payload, {
-//       secret: process.env.JWT_REFRESH_SECRET,
-//       expiresIn: '7d',
-//     });
-
-//     // Optionally store refresh token (hash it in real apps)
-//     await this.usersService.saveRefreshToken(user.userId, refreshToken);
-
-//     return {
-//       access_token: accessToken,
-//       refresh_token: refreshToken,
-//     };
-//   }
-
-//   async refreshToken(userId: string, incomingRefreshToken: string) {
-//     const user = await this.usersService.findById(userId);
-
-//     if (
-//       !user ||
-//       !user.refreshToken ||
-//       user.refreshToken !== incomingRefreshToken
-//     ) {
-//       throw new UnauthorizedException('Invalid refresh token');
-//     }
-
-//     const payload = { username: user.username, sub: user.userId };
-
-//     const newAccessToken = this.jwtService.sign(payload, {
-//       secret: process.env.JWT_ACCESS_SECRET,
-//       expiresIn: '15m',
-//     });
-
-//     return {
-//       access_token: newAccessToken,
-//     };
-//   }
-// }
