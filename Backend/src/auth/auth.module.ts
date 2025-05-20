@@ -9,18 +9,26 @@ import { JwtModule } from '@nestjs/jwt';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { JWT_SECRET } from 'config/config';
+import { AuthController } from './auth.controller';
+import { UsersService } from '../user/user.service';
+import { PrismaService } from 'prisma/prisma.service';
+import { FileuploadService } from 'src/fileupload/fileupload.service';
 
 @Module({
   imports: [
     UserModule,
     PassportModule,
     JwtModule.register({
-      secret: JWT_SECRET || 'defaultSecret',
+      secret: JWT_SECRET || 'default',
       signOptions: { expiresIn: '3600s' },
     }),
   ],
+  controllers: [AuthController],
   providers: [
     AuthService,
+    UsersService,
+    PrismaService,
+    FileuploadService,
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
@@ -29,6 +37,6 @@ import { JWT_SECRET } from 'config/config';
     JwtStrategy,
     JwtRefreshStrategy,
   ],
-  exports: [AuthService],
+  exports: [AuthService, UsersService],
 })
 export class AuthModule {}
