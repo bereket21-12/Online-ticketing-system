@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,16 +7,6 @@ import { Separator } from "@/components/ui/separator";
 import EventForm from "@/components/events/EventForm";
 
 export default function CreateEventPage() {
-  const router = useRouter();
-
-  const handleSubmit = (data: any) => {
-    // In a real app, this would send data to the server
-    console.log("Submit data:", data);
-
-    // Then redirect to events list
-    // router.push("/admin/events");
-  };
-
   return (
     <div className="container py-8">
       <div className="flex items-center mb-6">
