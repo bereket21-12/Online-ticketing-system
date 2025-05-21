@@ -50,7 +50,6 @@ export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const createUser = useCreateEntity<FormData>("users");
 
-  // Initialize form
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -64,7 +63,6 @@ export default function RegisterPage() {
     },
   });
 
-  // Form submission handler
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
