@@ -31,16 +31,13 @@ export default function AdminLayout({
           >
             <QueryProvider>
               <div className="flex h-screen overflow-hidden">
-                {/* Sticky Sidebar */}
                 <div className="hidden md:flex md:flex-shrink-0">
                   <div className="flex flex-col w-64 h-full border-r">
                     <AdminSidebar className="flex-1 overflow-y-auto" />
                   </div>
                 </div>
 
-                {/* Main Content Area */}
                 <div className="flex-1 flex flex-col overflow-hidden">
-                  {/* Sticky Navbar */}
                   <AdminNavbar />
 
                   {/* Scrollable Content */}
