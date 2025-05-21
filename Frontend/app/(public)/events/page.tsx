@@ -31,14 +31,12 @@ import { cn } from "@/lib/utils";
 import useFetchEntity from "@/hooks/useFetchEntity";
 
 export default function EventsPage() {
-  // Fetch events from backend
   const {
     data: backendEvents = [],
     isLoading,
     error,
   } = useFetchEntity<any[]>("event");
 
-  // Transform backend events to frontend Event type
   const allEvents: Event[] = useMemo(() => {
     return backendEvents.map((e) => ({
       id: String(e.id),
@@ -75,7 +73,6 @@ export default function EventsPage() {
   const [filters, setFilters] = useState<EventFilters>({});
   const [date, setDate] = useState<Date | undefined>(undefined);
 
-  // Memoize filtered events to avoid unnecessary recalculations
   const filteredEvents = useMemo(() => {
     return filterEvents(allEvents, filters);
   }, [allEvents, filters]);
