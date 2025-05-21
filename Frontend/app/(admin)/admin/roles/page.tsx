@@ -52,16 +52,13 @@ const RolePage = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [roleToDelete, setRoleToDelete] = useState<string | null>(null);
 
-  // Data fetching
   const { data: roles = [] } = useFetchEntity<Role[]>("role");
   const { data: permissions = [] } = useFetchEntity<Permission[]>("permission");
 
-  // CRUD operations
   const createRole = useCreateEntity("role");
   const updateRole = useUpdateEntityById("role");
   const deleteRole = useDeleteEntity("role");
 
-  // Table columns configuration
   const roleColumns = [
     { accessorKey: "name", header: "Name" },
     {
@@ -107,7 +104,6 @@ const RolePage = () => {
     },
   ];
 
-  // Event handlers
   const handleFormChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
