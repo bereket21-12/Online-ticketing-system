@@ -42,8 +42,8 @@ export default function EventPage({ params }: { params: { id: string } }) {
     data: eventData,
     isLoading,
     error,
-  } = useFetchEntity<any>(`event/${id}`); // Use the unwrapped id
-
+  } = useFetchEntity<any>( `event/${ id }` ); 
+  
   // Rest of your component remains the same...
   const event: Event | undefined = eventData
     ? {
