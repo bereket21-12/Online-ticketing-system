@@ -61,7 +61,6 @@ export default function UsersPage() {
 
   const handleUserSubmit = (formData: User) => {
     if (currentUser) {
-      // Update existing user
       updateUser.mutate(
         { id: currentUser.id, formData: formData },
         {
@@ -76,7 +75,6 @@ export default function UsersPage() {
         }
       );
     } else {
-      // Create new user
       createUser.mutate(formData, {
         onSuccess: () => {
           console.log("User created successfully");
@@ -96,7 +94,6 @@ export default function UsersPage() {
     setIsUserModalOpen(true);
   };
 
-  // Define columns for user table
   const columns: ColumnDef<User>[] = [
     {
       accessorKey: "name",
