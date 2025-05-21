@@ -57,7 +57,6 @@ export default function EventsPage() {
     }
   };
 
-  // Define columns for event table (match API structure)
   const columns: ColumnDef<any>[] = [
     {
       accessorKey: "name",
