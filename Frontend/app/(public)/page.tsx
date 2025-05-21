@@ -26,7 +26,6 @@ export default function Home() {
     error,
   } = useFetchEntity<any[]>("event");
 
-  // Transform backend events to frontend Event type
   const allEvents: Event[] = useMemo(() => {
     return backendEvents.map((e) => ({
       id: String(e.id),
@@ -60,7 +59,6 @@ export default function Home() {
     }));
   }, [backendEvents]);
 
-  // Get featured and upcoming events
   const featuredEvents = useMemo(() => {
     return (
       allEvents
@@ -74,7 +72,6 @@ export default function Home() {
     const now = new Date();
     return (
       allEvents
-        // .filter((event) => event.eventDate > now)
         .sort((a, b) => a.eventDate.getTime() - b.eventDate.getTime())
         .slice(0, 6)
     );
