@@ -47,7 +47,6 @@ interface CreateTicketTypeDto {
 export default function ManageTicketsPage() {
   const searchParams = useParams();
   const eventId = searchParams?.eventId;
-  // Fetch existing tickets for this event
   const {
     data: existingTickets = [],
     isLoading: isFetching,
