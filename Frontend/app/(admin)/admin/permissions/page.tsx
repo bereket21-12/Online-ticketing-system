@@ -2,12 +2,7 @@
 
 import React from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import {
-  MoreHorizontal,
-  PencilIcon,
-  TrashIcon,
-  PlusCircle,
-} from "lucide-react";
+import { MoreHorizontal, PencilIcon, TrashIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import {
@@ -160,12 +155,7 @@ export default function PermissionsPage() {
             Manage user permissions and access controls
           </p>
         </div>
-        <PermissionModal
-          // open={isModalOpen}
-          // onOpenChange={setIsModalOpen}
-          // permission={editPermission}
-          onSuccess={() => {}}
-        />
+        <PermissionModal onSuccess={() => {}} />
       </div>
 
       <Separator className="my-6" />
