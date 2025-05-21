@@ -50,12 +50,10 @@ const VenuePage = () => {
   // Data fetching
   const { data: venues = [] } = useFetchEntity<Venue[]>("venue");
 
-  // CRUD operations
   const createVenue = useCreateEntity("venue");
   const updateVenue = useUpdateEntityById("venue");
   const deleteVenue = useDeleteEntity("venue");
 
-  // Table columns configuration
   const venueColumns = [
     { accessorKey: "name", header: "Name" },
     { accessorKey: "address", header: "Address" },
