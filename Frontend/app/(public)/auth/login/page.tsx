@@ -20,7 +20,6 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { signIn } from "next-auth/react";
 
-// Form validation schema
 const formSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),
   password: z
@@ -32,7 +31,6 @@ export default function LoginPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
-  // Initialize form
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -41,7 +39,6 @@ export default function LoginPage() {
     },
   });
 
-  // Form submission handler
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     const res = await signIn("credentials", {
@@ -53,7 +50,6 @@ export default function LoginPage() {
     if (res?.ok) {
       router.push("/dashboard");
     } else {
-      // Optionally show error message
       form.setError("email", { message: "Invalid credentials" });
     }
   }
