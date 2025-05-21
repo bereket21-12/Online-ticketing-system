@@ -43,16 +43,13 @@ const TicketCategoryPage = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [categoryToDelete, setCategoryToDelete] = useState<string | null>(null);
 
-  // Data fetching
   const { data: categories = [] } =
     useFetchEntity<TicketCategory[]>("category");
 
-  // CRUD operations
   const createCategory = useCreateEntity("category");
   const updateCategory = useUpdateEntityById("category");
   const deleteCategory = useDeleteEntity("category");
 
-  // Table columns configuration
   const categoryColumns = [
     { accessorKey: "name", header: "Name" },
     {
@@ -101,7 +98,6 @@ const TicketCategoryPage = () => {
     },
   ];
 
-  // Event handlers
   const handleFormChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
