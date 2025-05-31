@@ -28,6 +28,11 @@ export class TicketController {
     return this.ticketService.getAllTicket();
   }
 
+  @Get('user/:userId/total')
+  async getTotalAmountSpentByUser(@Param('userId') userId: number) {
+    return this.ticketService.getTotalAmountSpentByUser(userId);
+  }
+
   @Get('user/:userId')
   async getTicketsByUserId(@Param('userId') userId: number) {
     return this.ticketService.getTicketByUserId(userId);
