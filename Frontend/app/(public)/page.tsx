@@ -70,11 +70,9 @@ export default function Home() {
 
   const upcomingEvents = useMemo(() => {
     const now = new Date();
-    return (
-      allEvents
-        .sort((a, b) => a.eventDate.getTime() - b.eventDate.getTime())
-        .slice(0, 6)
-    );
+    return allEvents
+      .sort((a, b) => a.eventDate.getTime() - b.eventDate.getTime())
+      .slice(0, 6);
   }, [allEvents]);
 
   if (isLoading) {
@@ -95,14 +93,14 @@ export default function Home() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-background">
       {/* Hero Section with Animated Gradient */}
-      <section className="relative h-[90vh] min-h-[600px] w-full overflow-hidden">
+      <section className="relative h-[90vh] min-h-[600px] w-full overflow-hidden flex items-center justify-center">
         {/* Animated Gradient Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-900 via-indigo-800 to-blue-900 animate-gradient-shift"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-900 via-indigo-800 to-blue-900 animate-gradient-shift z-0" />
 
         {/* Floating Particles */}
-        <div className="absolute inset-0 opacity-20">
+        <div className="absolute inset-0 opacity-20 z-10 pointer-events-none">
           {[...Array(20)].map((_, i) => (
             <div
               key={i}
@@ -119,9 +117,9 @@ export default function Home() {
           ))}
         </div>
 
-        <div className="container relative mx-auto px-4 h-full flex items-center justify-center text-white">
+        <div className="relative z-20 w-full max-w-5xl mx-auto px-4 flex flex-col items-center justify-center h-full">
           <div className="max-w-4xl text-center space-y-8">
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-6 animate-fade-up">
+            <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight mb-6 animate-fade-up leading-tight">
               <span className="bg-clip-text text-transparent bg-gradient-to-r from-white to-blue-200">
                 Discover Amazing Events
               </span>
@@ -132,21 +130,21 @@ export default function Home() {
             </p>
 
             {/* Search Form with Glass Morphism */}
-            <div className="mt-12 bg-white/10 backdrop-blur-lg rounded-xl p-6 space-y-4 border border-white/20 shadow-xl animate-fade-up animation-delay-400">
+            <div className="mt-12 bg-white/10 backdrop-blur-lg rounded-2xl p-8 space-y-4 border border-white/20 shadow-2xl animate-fade-up animation-delay-400">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="relative md:col-span-2">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-white/70" />
                   <Input
                     placeholder="Search events, artists, or venues..."
-                    className="pl-10 bg-white/15 border-white/20 text-white placeholder:text-white/70 h-12 text-base"
+                    className="pl-10 bg-white/15 border-white/20 text-white placeholder:text-white/70 h-12 text-base rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition"
                   />
                 </div>
 
                 <Select>
-                  <SelectTrigger className="bg-white/15 border-white/20 text-white h-12">
+                  <SelectTrigger className="bg-white/15 border-white/20 text-white h-12 rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition">
                     <SelectValue placeholder="All Categories" />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-900 border-gray-700 text-white">
+                  <SelectContent className="bg-gray-900 border-gray-700 text-white rounded-lg">
                     {categories.map((category) => (
                       <SelectItem
                         key={category.id}
@@ -160,10 +158,10 @@ export default function Home() {
                 </Select>
 
                 <Select>
-                  <SelectTrigger className="bg-white/15 border-white/20 text-white h-12">
+                  <SelectTrigger className="bg-white/15 border-white/20 text-white h-12 rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition">
                     <SelectValue placeholder="All Locations" />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-900 border-gray-700 text-white">
+                  <SelectContent className="bg-gray-900 border-gray-700 text-white rounded-lg">
                     {venues.map((venue) => (
                       <SelectItem
                         key={venue.id}
@@ -179,7 +177,7 @@ export default function Home() {
 
               <div className="flex justify-center pt-2">
                 <Button
-                  className="px-8 h-12 text-lg bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 shadow-lg"
+                  className="px-8 h-12 text-lg bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 shadow-lg rounded-lg font-semibold"
                   size="lg"
                 >
                   Find Events
@@ -190,7 +188,7 @@ export default function Home() {
         </div>
 
         {/* Animated Wave Divider */}
-        <div className="absolute bottom-0 left-0 right-0 overflow-hidden">
+        <div className="absolute bottom-0 left-0 right-0 overflow-hidden z-20">
           <svg
             className="relative block w-full h-16 md:h-24"
             viewBox="0 0 1200 120"
@@ -216,17 +214,21 @@ export default function Home() {
 
       {/* Featured Events */}
       <section className="py-20 relative bg-background px-4 sm:px-6 lg:px-8">
-        <div className="container">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
             <div className="max-w-2xl">
-              <h2 className="text-3xl md:text-4xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-500">
+              <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-500">
                 Featured Events
               </h2>
               <p className="text-muted-foreground mt-3 text-lg">
                 Our handpicked selection of must-attend experiences
               </p>
             </div>
-            <Button variant="outline" className="mt-4 md:mt-0 group" asChild>
+            <Button
+              variant="outline"
+              className="mt-4 md:mt-0 group border-blue-500 text-blue-600 hover:bg-blue-50"
+              asChild
+            >
               <Link href="/events" className="flex items-center gap-2">
                 View All Events
                 <span className="group-hover:translate-x-1 transition-transform">
@@ -240,9 +242,9 @@ export default function Home() {
             {featuredEvents.map((event, index) => (
               <div
                 key={event.id}
-                className="relative group overflow-hidden rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300"
+                className="relative group overflow-hidden rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 bg-card border border-muted"
               >
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl"></div>
                 <EventCard event={event} variant="featured" />
               </div>
             ))}
@@ -252,9 +254,9 @@ export default function Home() {
 
       {/* Browse by Category */}
       <section className="py-20 bg-gradient-to-b from-background to-muted/10 px-4 sm:px-6 lg:px-8">
-        <div className="container">
+        <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
+            <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-4">
               <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-500">
                 Browse by Category
               </span>
@@ -266,13 +268,13 @@ export default function Home() {
 
           <Tabs defaultValue="upcoming" className="w-full">
             <div className="flex justify-center mb-12">
-              <TabsList className="bg-muted/50 dark:bg-zinc-800 p-1 rounded-xl">
+              <TabsList className="bg-muted/50 dark:bg-zinc-800 p-1 rounded-xl shadow-md">
                 {["upcoming", "concerts", "sports", "theater", "festivals"].map(
                   (tab) => (
                     <TabsTrigger
                       key={tab}
                       value={tab}
-                      className="px-6 py-2 rounded-lg data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm dark:data-[state=active]:bg-zinc-900 dark:data-[state=active]:text-white text-zinc-800 dark:text-zinc-200"
+                      className="px-6 py-2 rounded-lg data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm dark:data-[state=active]:bg-zinc-900 dark:data-[state=active]:text-white text-zinc-800 dark:text-zinc-200 font-semibold"
                     >
                       {tab.charAt(0).toUpperCase() + tab.slice(1)}
                     </TabsTrigger>
@@ -288,7 +290,6 @@ export default function Home() {
                 ))}
               </div>
             </TabsContent>
-
             {/* Other tab contents would go here */}
           </Tabs>
         </div>
@@ -296,9 +297,9 @@ export default function Home() {
 
       {/* How It Works */}
       <section className="py-20 bg-gradient-to-b from-muted/10 to-background px-4 sm:px-6 lg:px-8">
-        <div className="container">
+        <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
+            <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-4">
               <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-500">
                 How It Works
               </span>
@@ -331,9 +332,9 @@ export default function Home() {
             ].map((step, index) => (
               <div
                 key={index}
-                className="bg-card p-8 rounded-xl border border-muted shadow-sm hover:shadow-md transition-shadow duration-300 group"
+                className="bg-card p-10 rounded-2xl border border-muted shadow-md hover:shadow-xl transition-shadow duration-300 group flex flex-col items-center text-center"
               >
-                <div className="h-16 w-16 flex items-center justify-center rounded-full bg-primary/10 text-primary mb-6 group-hover:bg-primary/20 transition-colors duration-300">
+                <div className="h-16 w-16 flex items-center justify-center rounded-full bg-primary/10 text-primary mb-6 group-hover:bg-primary/20 transition-colors duration-300 text-3xl">
                   {step.icon}
                 </div>
                 <h3 className="text-xl font-semibold mb-3">{step.title}</h3>
@@ -346,9 +347,9 @@ export default function Home() {
 
       {/* CTA Section */}
       <section className="py-24 bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
-        <div className="container px-4 sm:px-6">
-          <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-6">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <div className="text-center">
+            <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-6">
               Ready for Your Next Adventure?
             </h2>
             <p className="text-lg md:text-xl opacity-90 mb-8 max-w-2xl mx-auto">
@@ -359,14 +360,14 @@ export default function Home() {
               <Button
                 size="lg"
                 variant="secondary"
-                className="px-8 h-14 text-lg shadow-lg"
+                className="px-8 h-14 text-lg shadow-lg rounded-lg font-semibold"
                 asChild
               >
                 <Link href="/events">Browse Events</Link>
               </Button>
               <Button
                 size="lg"
-                className="px-8 h-14 text-lg bg-white text-blue-600 hover:bg-white/90 shadow-lg"
+                className="px-8 h-14 text-lg bg-white text-blue-600 hover:bg-white/90 shadow-lg rounded-lg font-semibold"
                 asChild
               >
                 <Link href="/auth/register">Sign Up Now</Link>
