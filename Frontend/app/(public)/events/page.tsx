@@ -40,7 +40,7 @@ export default function EventsPage() {
   const allEvents: Event[] = useMemo(() => {
     return backendEvents.map((e) => ({
       id: String(e.id),
-      title: e.name,
+      title: e.title,
       description: e.description,
       imageUrl: e.image,
       eventDate: new Date(e.eventDate),
