@@ -6,22 +6,28 @@ import Link from "next/link";
 import {
   CalendarDays,
   ChevronLeft,
-  Clock,
   MapPin,
   Share,
   Star,
   Ticket,
   Users,
 } from "lucide-react";
+import {
+  Event,
+  TicketType,
+  TicketTypeEnum,
+  Venue,
+  Category,
+} from "@/lib/types";
 
 import useFetchEntity from "@/hooks/useFetchEntity";
-import { Event, TicketType, TicketTypeEnum } from "@/lib/types";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format } from "date-fns";
+import { useSession } from "next-auth/react";
 
 export default function EventPage({ params }: { params: { id: string } }) {
   // Unwrap the params promise
@@ -32,6 +38,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
   );
   const [quantity, setQuantity] = useState<number>(1);
   const [isClient, setIsClient] = useState(false);
+  const { data: session, status } = useSession();
 
   useEffect(() => {
     setIsClient(true);
@@ -42,9 +49,9 @@ export default function EventPage({ params }: { params: { id: string } }) {
     data: eventData,
     isLoading,
     error,
-  } = useFetchEntity<any>( `event/${ id }` ); 
-  
-  // Rest of your component remains the same...
+  } = useFetchEntity<any>(`event/${id}`);
+
+  // Map backend data to Event type
   const event: Event | undefined = eventData
     ? {
         id: String(eventData.id),
@@ -126,7 +133,11 @@ export default function EventPage({ params }: { params: { id: string } }) {
 
   const handleCheckout = () => {
     if (!selectedTicketType || !isClient || !event) return;
-
+    // If not logged in, redirect to login
+    if (!session) {
+      router.push("/auth/login");
+      return;
+    }
     localStorage.setItem(
       "checkoutDetails",
       JSON.stringify({
@@ -135,39 +146,33 @@ export default function EventPage({ params }: { params: { id: string } }) {
         quantity: quantity,
       })
     );
-
     router.push(`/events/${event.id}/checkout`);
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-background">
       {/* Hero Section */}
       <div className="relative">
         <AspectRatio ratio={21 / 9} className="md:h-[400px]">
           <img
             src={event.imageUrl}
             alt={event.title}
-            className="object-cover w-full h-full brightness-75"
+            className="object-cover w-full h-full brightness-75 rounded-b-2xl"
           />
         </AspectRatio>
-        <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent"></div>
-
+        <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent rounded-b-2xl"></div>
         <div className="container">
           <div className="absolute bottom-8 left-0 right-0">
             <div className="flex items-start justify-between">
               <div className="space-y-2">
                 <Badge variant="secondary">{event.category?.name}</Badge>
-                <h1 className="text-3xl md:text-4xl font-bold text-white">
+                <h1 className="text-3xl md:text-4xl font-extrabold text-white drop-shadow-lg">
                   {event.title}
                 </h1>
                 <div className="flex flex-wrap gap-4 text-sm text-white/90">
                   <div className="flex items-center gap-1">
                     <CalendarDays className="h-4 w-4" />
                     {format(new Date(event.eventDate), "EEE, MMMM d, yyyy")}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Clock className="h-4 w-4" />
-                    {event.time}
                   </div>
                   <div className="flex items-center gap-1">
                     <MapPin className="h-4 w-4" />
@@ -179,9 +184,8 @@ export default function EventPage({ params }: { params: { id: string } }) {
           </div>
         </div>
       </div>
-
-      <div className="container py-8">
-        <div className="flex flex-col md:flex-row gap-8">
+      <div className="container py-10">
+        <div className="flex flex-col md:flex-row gap-10">
           {/* Main Content */}
           <div className="flex-1">
             <Link
@@ -191,19 +195,16 @@ export default function EventPage({ params }: { params: { id: string } }) {
               <ChevronLeft className="h-4 w-4 mr-1" />
               Back to Events
             </Link>
-
             <Tabs defaultValue="details">
-              <TabsList className="mb-4">
+              <TabsList className="mb-4 bg-muted/50 p-1 rounded-xl shadow">
                 <TabsTrigger value="details">Details</TabsTrigger>
                 <TabsTrigger value="venue">Venue Info</TabsTrigger>
                 <TabsTrigger value="tickets">Tickets</TabsTrigger>
               </TabsList>
-
               <TabsContent value="details" className="space-y-4">
-                <div className="prose prose-neutral dark:prose-invert">
+                <div className="prose prose-neutral dark:prose-invert max-w-none">
                   <h2 className="text-xl font-semibold">About This Event</h2>
                   <p>{event.description}</p>
-
                   <h3 className="text-lg font-medium mt-6">Event Highlights</h3>
                   <ul>
                     <li>Doors open one hour before the event starts</li>
@@ -214,9 +215,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
                     <li>Food and drinks available for purchase</li>
                   </ul>
                 </div>
-
                 <Separator />
-
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-4">
                     <Button variant="outline" size="sm">
@@ -230,14 +229,12 @@ export default function EventPage({ params }: { params: { id: string } }) {
                   </div>
                 </div>
               </TabsContent>
-
               <TabsContent value="venue" className="space-y-6">
                 <div>
                   <h2 className="text-xl font-semibold mb-4">
                     Venue Information
                   </h2>
-
-                  <div className="border rounded-lg overflow-hidden mb-6">
+                  <div className="border rounded-xl overflow-hidden mb-6 shadow">
                     <div className="h-[300px] bg-muted">
                       <iframe
                         width="100%"
@@ -249,7 +246,6 @@ export default function EventPage({ params }: { params: { id: string } }) {
                       ></iframe>
                     </div>
                   </div>
-
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <h3 className="font-medium">Address</h3>
@@ -264,7 +260,6 @@ export default function EventPage({ params }: { params: { id: string } }) {
                         {event.venue?.country}
                       </p>
                     </div>
-
                     <div className="space-y-2">
                       <h3 className="font-medium">Amenities</h3>
                       <ul className="text-muted-foreground space-y-1">
@@ -276,9 +271,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
                     </div>
                   </div>
                 </div>
-
                 <Separator />
-
                 <div>
                   <h3 className="font-medium mb-2">Getting There</h3>
                   <div className="space-y-3">
@@ -293,7 +286,6 @@ export default function EventPage({ params }: { params: { id: string } }) {
                   </div>
                 </div>
               </TabsContent>
-
               <TabsContent value="tickets" className="space-y-6">
                 <h2 className="text-xl font-semibold mb-4">
                   Available Tickets
@@ -302,18 +294,17 @@ export default function EventPage({ params }: { params: { id: string } }) {
                   {event.ticketTypes.map((ticketType) => {
                     const isAvailable =
                       ticketType.quantity > ticketType.soldQuantity;
-                    const remainingTickets =
+                    const remaining =
                       ticketType.quantity - ticketType.soldQuantity;
-                    const isLimited = remainingTickets <= 20;
-
+                    const isLimited = remaining <= 20;
                     return (
                       <div
                         key={ticketType.id}
-                        className={`border rounded-lg p-4 transition-colors ${
+                        className={`border rounded-xl p-4 transition-colors shadow-sm ${
                           selectedTicketType === ticketType.id
-                            ? "border-primary"
+                            ? "border-primary bg-primary/5"
                             : "border-border"
-                        } ${!isAvailable ? "opacity-60" : ""}`}
+                        } ${!isAvailable ? "opacity-60" : "hover:shadow-md"}`}
                       >
                         <div className="flex flex-col sm:flex-row justify-between">
                           <div className="flex-1">
@@ -325,12 +316,10 @@ export default function EventPage({ params }: { params: { id: string } }) {
                                 <Badge>VIP</Badge>
                               )}
                             </div>
-
                             <p className="text-sm text-muted-foreground mb-2">
                               {ticketType.description ||
                                 "Standard entry to the event"}
                             </p>
-
                             <div className="flex items-center gap-2 text-sm">
                               <div
                                 className={`flex items-center gap-1 ${
@@ -342,13 +331,12 @@ export default function EventPage({ params }: { params: { id: string } }) {
                                 <Ticket className="h-3 w-3" />
                                 {isAvailable
                                   ? isLimited
-                                    ? `Only ${remainingTickets} left`
+                                    ? `Only ${remaining} left`
                                     : "Available"
                                   : "Sold Out"}
                               </div>
                             </div>
                           </div>
-
                           <div className="flex flex-col items-end mt-4 sm:mt-0">
                             <div className="text-lg font-semibold">
                               ${ticketType.price}
@@ -380,13 +368,11 @@ export default function EventPage({ params }: { params: { id: string } }) {
               </TabsContent>
             </Tabs>
           </div>
-
           {/* Sidebar */}
-          <div className="w-full md:w-80 mt-6 md:mt-0">
-            <div className="bg-card border rounded-lg shadow-sm sticky top-24">
-              <div className="p-6">
+          <div className="w-full md:w-80 mt-10 md:mt-0">
+            <div className="bg-card border rounded-2xl shadow-lg sticky top-24">
+              <div className="p-8">
                 <h3 className="text-lg font-semibold mb-4">Get Tickets</h3>
-
                 <div className="space-y-4">
                   <div>
                     <label className="text-sm font-medium mb-1 block">
@@ -396,11 +382,10 @@ export default function EventPage({ params }: { params: { id: string } }) {
                       {event.ticketTypes.map((ticketType) => {
                         const isAvailable =
                           ticketType.quantity > ticketType.soldQuantity;
-
                         return (
                           <button
                             key={ticketType.id}
-                            className={`p-3 text-left rounded-md border transition-colors ${
+                            className={`p-3 text-left rounded-lg border transition-colors ${
                               selectedTicketType === ticketType.id
                                 ? "border-primary bg-primary/5"
                                 : "border-input"
@@ -434,7 +419,6 @@ export default function EventPage({ params }: { params: { id: string } }) {
                       })}
                     </div>
                   </div>
-
                   {selectedTicketType && (
                     <div>
                       <label className="text-sm font-medium mb-1 block">
@@ -461,7 +445,6 @@ export default function EventPage({ params }: { params: { id: string } }) {
                       </div>
                     </div>
                   )}
-
                   {selectedTicketType && (
                     <div className="border-t pt-4 mt-4">
                       <div className="flex justify-between mb-2">
@@ -478,25 +461,23 @@ export default function EventPage({ params }: { params: { id: string } }) {
                         <span className="text-muted-foreground">
                           Service Fee
                         </span>
-                        <span>${calculateTotal() * 0.1}</span>
+                        <span>${(calculateTotal() * 0.1).toFixed(2)}</span>
                       </div>
                       <div className="flex justify-between font-semibold text-lg">
                         <span>Total</span>
-                        <span>${calculateTotal() * 1.1}</span>
+                        <span>${(calculateTotal() * 1.1).toFixed(2)}</span>
                       </div>
                     </div>
                   )}
-
                   <Button
                     disabled={!selectedTicketType}
-                    className="w-full"
+                    className="w-full rounded-lg text-lg font-semibold h-12 mt-2"
                     size="lg"
                     onClick={handleCheckout}
                   >
                     {selectedTicketType ? "Checkout" : "Select Tickets"}
                   </Button>
                 </div>
-
                 <div className="mt-6 text-center text-xs text-muted-foreground">
                   <div className="flex items-center justify-center gap-1 mb-1">
                     <Users className="h-3 w-3" />
