@@ -19,6 +19,38 @@ export class TicketService {
     return ticket;
   }
 
+  async getTicketByUserId(userId: number): Promise<Ticket[]> {
+    const tickets = await this.prisma.ticket.findMany({
+      where: {
+        userId: Number(userId),
+      },
+      include: {
+        event: true,
+        ticketType: true,
+      },
+    });
+    if (!tickets || tickets.length === 0) {
+      throw new Error(`No tickets found for user with ID ${userId}`);
+    }
+    return tickets;
+  }
+
+  async getTicketCountUserAttendingEvent(userId: number): Promise<number> {
+    const count = await this.prisma.ticket.count({
+      where: {
+        userId: Number(userId),
+      },
+    });
+
+    if (count === 0) {
+      throw new Error(
+        `No tickets found for user with ID ${userId} attending event `,
+      );
+    }
+
+    return count;
+  }
+
   async getAllTicket(): Promise<Ticket[]> {
     const ticket = this.prisma.ticket.findMany();
     return ticket;
