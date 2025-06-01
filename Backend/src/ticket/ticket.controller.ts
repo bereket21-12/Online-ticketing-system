@@ -33,6 +33,19 @@ export class TicketController {
     return this.ticketService.getTotalAmountSpentByUser(userId);
   }
 
+  @Get('user/:userId/event/:eventId/total')
+  getTotalAmountSpentByUserAttendingEvent(
+    @Param('userId') userId: number,
+    @Param('eventId') eventId: number,
+  ) {
+    return this.ticketService.getTotalSpentByUserOnEvent(userId, eventId);
+  }
+
+  @Get('user/:userId/event/:eventId')
+  getTicketsByUserIdAndEventId(@Param('userId') userId: number) {
+    return this.ticketService.getTotalAmountSpentByUser(userId);
+  }
+
   @Get('user/:userId')
   async getTicketsByUserId(@Param('userId') userId: number) {
     return this.ticketService.getTicketByUserId(userId);
