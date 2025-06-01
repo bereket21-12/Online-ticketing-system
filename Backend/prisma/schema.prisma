@@ -21,12 +21,15 @@ model User {
   Role      Role?      @relation(fields: [roleId], references: [id])
   roleId    Int?
   UserRole  UserRole[]
+  createdEvents Event[] @relation("CreatedEvents")
 }
 
 model Event {
   id          Int          @id @default(autoincrement())
   title        String
   description String?
+  createdBy   Int
+  createdByUser User       @relation("CreatedEvents", fields: [createdBy], references: [id], onDelete: Cascade)
   image       String?
   eventDate   DateTime
   location    String
