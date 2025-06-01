@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { use, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, CreditCard } from "lucide-react";
@@ -8,17 +8,55 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { events } from "@/lib/dummy-data";
+import useFetchEntity from "@/hooks/useFetchEntity";
+import { Event } from "@/lib/types";
 import { format } from "date-fns";
 
 export default function CheckoutPage({ params }: { params: { id: string } }) {
+  const { id } = use(params);
+
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
-  // Get event details from URL params
-  const event = events.find((e) => e.id === params.id);
+  const {
+    data: eventData,
+    isLoading: eventLoading,
+    error: eventError,
+  } = useFetchEntity<any>(`event/${id}`);
 
-  // Get ticket details from localStorage
+  const event: Event | undefined = eventData
+    ? {
+        id: String(eventData.id),
+        title: eventData.title || eventData.name,
+        description: eventData.description,
+        imageUrl: eventData.image,
+        eventDate: new Date(eventData.date || eventData.eventDate),
+        categoryId: String(eventData.categoryId),
+        category: eventData.category
+          ? { id: String(eventData.category.id), name: eventData.category.name }
+          : undefined,
+        venueId: String(eventData.venueId),
+        venue: eventData.venue
+          ? {
+              id: String(eventData.venue.id),
+              name: eventData.venue.name,
+              address: eventData.venue.address,
+              city: eventData.venue.city || eventData.location || "",
+              state: eventData.venue.state || "",
+              postalCode: eventData.venue.postalCode || "",
+              country: eventData.venue.country || "",
+              capacity: eventData.venue.capacity || 0,
+            }
+          : undefined,
+        ticketTypes: eventData.ticketTypes || [],
+        totalTickets: eventData.totalTickets || 0,
+        soldTickets: eventData.soldTickets || 0,
+        isFeatured: eventData.isFeatured || false,
+        createdAt: new Date(eventData.createdAt),
+        updatedAt: new Date(eventData.updatedAt),
+      }
+    : undefined;
+
   const ticketDetails =
     typeof window !== "undefined"
       ? JSON.parse(localStorage.getItem("checkoutDetails") || "{}")
@@ -40,8 +78,8 @@ export default function CheckoutPage({ params }: { params: { id: string } }) {
     );
   }
 
-  const selectedTicketType = event.ticketTypes.find(
-    (t) => t.id === ticketDetails.ticketTypeId
+  const selectedTicketType = event?.ticketTypes?.find(
+    (t: any) => t.id === ticketDetails.ticketTypeId
   );
   const quantity = ticketDetails.quantity || 1;
   const subtotal = selectedTicketType ? selectedTicketType.price * quantity : 0;
@@ -52,7 +90,6 @@ export default function CheckoutPage({ params }: { params: { id: string } }) {
     e.preventDefault();
     setIsLoading(true);
 
-    // Simulate payment processing
     setTimeout(() => {
       setIsLoading(false);
       localStorage.removeItem("checkoutDetails");
@@ -162,7 +199,7 @@ export default function CheckoutPage({ params }: { params: { id: string } }) {
               disabled={isLoading}
             >
               <CreditCard className="h-5 w-5 mr-2" />
-              {isLoading ? "Processing..." : `Pay $${total.toFixed(2)}`}
+              {isLoading ? "Processing..." : `Pay $${total}`}
             </Button>
           </form>
         </div>
@@ -182,8 +219,7 @@ export default function CheckoutPage({ params }: { params: { id: string } }) {
                 <div>
                   <h3 className="font-bold text-lg mb-1">{event.title}</h3>
                   <p className="text-sm text-muted-foreground mb-1">
-                    {format(new Date(event.date), "EEEE, MMMM d, yyyy")} •{" "}
-                    {event.time}
+                    {format(event.eventDate, "EEEE, MMMM d, yyyy")}{" "}
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {event.venue?.name}, {event.venue?.city}
@@ -197,21 +233,21 @@ export default function CheckoutPage({ params }: { params: { id: string } }) {
                   <span>x{quantity}</span>
                 </div>
                 <div className="text-sm text-muted-foreground mb-4">
-                  ${selectedTicketType?.price.toFixed(2)} each
+                  ${selectedTicketType?.price} each
                 </div>
                 <div className="space-y-2">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Subtotal</span>
-                    <span>${subtotal.toFixed(2)}</span>
+                    <span>${subtotal}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Service Fee</span>
-                    <span>${serviceFee.toFixed(2)}</span>
+                    <span>${serviceFee}</span>
                   </div>
                   <Separator />
                   <div className="flex justify-between font-bold text-lg">
                     <span>Total</span>
-                    <span>${total.toFixed(2)}</span>
+                    <span>${total}</span>
                   </div>
                 </div>
               </div>
