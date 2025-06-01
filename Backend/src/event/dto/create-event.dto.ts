@@ -18,6 +18,11 @@ export class CreateEventDto {
   description?: string;
 
   @ApiProperty()
+  @IsInt()
+  @IsNotEmpty()
+  createdBy: number;
+
+  @ApiProperty()
   @IsString()
   @IsOptional()
   image?: string;
