@@ -86,6 +86,38 @@ export class TicketService {
     return totalRevenue;
   }
 
+  //get total spent by user on tickets for a specific event
+  async getTotalSpentByUserOnEvent(
+    userId: number,
+    eventId: number,
+  ): Promise<number> {
+    const tickets = await this.prisma.ticket.findMany({
+      where: {
+        userId: Number(userId),
+        eventId: Number(eventId),
+      },
+      include: {
+        ticketType: true,
+      },
+    });
+
+    if (!tickets || tickets.length === 0) {
+      throw new Error(
+        `No tickets found for user with ID ${userId} attending event ${eventId}`,
+      );
+    }
+
+    // Assuming ticketType has a 'price' field
+    const totalSpent = tickets.reduce((sum, ticket) => {
+      const price = ticket.ticketType?.price
+        ? Number(ticket.ticketType.price)
+        : 0;
+      return sum + price;
+    }, 0);
+
+    return totalSpent;
+  }
+
   async getTicketCountUserAttendingEvent(userId: number): Promise<number> {
     const count = await this.prisma.ticket.count({
       where: {
