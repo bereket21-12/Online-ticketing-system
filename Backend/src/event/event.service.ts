@@ -22,7 +22,7 @@ export class EventService {
         image: image,
         categoryId: Number(event.categoryId),
         venueId: Number(event.venueId),
-        createdBy: Number(event.createdBy), // Make sure CreateEventDto includes createdBy
+        createdBy: Number(event.createdBy),
       },
     });
     return newEvent;
