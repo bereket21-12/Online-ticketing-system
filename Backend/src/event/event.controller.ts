@@ -15,6 +15,7 @@ import { ApiResponse } from '@nestjs/swagger';
 import { EventDto } from './dto/event.dto';
 import { Public } from 'src/auth/public.decorator';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { User } from 'src/common';
 
 @Controller('event')
 @ApiResponse({ type: EventDto })
@@ -27,8 +28,9 @@ export class EventController {
   async create(
     @Body() createEventDto: CreateEventDto,
     @UploadedFile() file: Express.Multer.File,
+    @User('userId') userId: number,
   ) {
-    return this.eventService.CreateEvent(createEventDto, file);
+    return this.eventService.CreateEvent(createEventDto, file, userId);
   }
 
   @Get()
