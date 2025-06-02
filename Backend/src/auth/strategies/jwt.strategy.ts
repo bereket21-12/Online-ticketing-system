@@ -5,7 +5,7 @@ import { JWT_SECRET } from 'config/config';
 
 interface JwtPayload {
   sub: string;
-  username: string;
+  email: string;
 }
 
 @Injectable()
@@ -19,9 +19,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   validate(payload: JwtPayload) {
-    if (!payload || !payload.sub || !payload.username) {
+    if (!payload || !payload.sub || !payload.email) {
       throw new UnauthorizedException('Invalid token payload');
     }
-    return { userId: payload.sub, username: payload.username };
+    return { userId: payload.sub, email: payload.email };
   }
 }
