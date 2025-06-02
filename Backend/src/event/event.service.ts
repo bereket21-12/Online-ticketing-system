@@ -23,7 +23,7 @@ export class EventService {
         image: image,
         categoryId: Number(event.categoryId),
         venueId: Number(event.venueId),
-        createdBy: userID,
+        createdBy: Number(userID),
       },
     });
     return newEvent;
