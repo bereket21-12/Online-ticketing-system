@@ -24,7 +24,7 @@ export class EventController {
 
   @Post()
   @UseInterceptors(FileInterceptor('image'))
-  @Public()
+  // @Public()
   async create(
     @Body() createEventDto: CreateEventDto,
     @UploadedFile() file: Express.Multer.File,
