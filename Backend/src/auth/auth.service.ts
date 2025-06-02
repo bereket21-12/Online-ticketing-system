@@ -52,10 +52,10 @@ export class AuthService {
 
     return {
       access_token: this.jwtService.sign(accessPayload, {
-        expiresIn: '15m',
+        expiresIn: '7d',
       }),
       id_token: this.jwtService.sign(idPayload, {
-        expiresIn: '1h',
+        expiresIn: '7d',
       }),
       refresh_token: this.jwtService.sign(refreshPayload, {
         expiresIn: '7d',
