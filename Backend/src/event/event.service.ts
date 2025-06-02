@@ -14,6 +14,7 @@ export class EventService {
   async CreateEvent(
     event: CreateEventDto,
     file: Express.Multer.File,
+    userID: number,
   ): Promise<Event> {
     const image = await this.fileupload.uploadImage(file, 'Event');
     const newEvent = await this.prisma.event.create({
@@ -22,7 +23,7 @@ export class EventService {
         image: image,
         categoryId: Number(event.categoryId),
         venueId: Number(event.venueId),
-        createdBy: Number(event.createdBy),
+        createdBy: userID,
       },
     });
     return newEvent;
