@@ -162,7 +162,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
         </AspectRatio>
         <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent rounded-b-2xl"></div>
         <div className="container">
-          <div className="absolute bottom-8 left-0 right-0">
+          <div className="absolute bottom-8 pl-32">
             <div className="flex items-start justify-between">
               <div className="space-y-2">
                 <Badge variant="secondary">{event.category?.name}</Badge>
@@ -184,7 +184,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
           </div>
         </div>
       </div>
-      <div className="container py-10">
+      <div className="container py-10 pl-32">
         <div className="flex flex-col md:flex-row gap-10">
           {/* Main Content */}
           <div className="flex-1">
