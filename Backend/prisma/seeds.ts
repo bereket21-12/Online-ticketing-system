@@ -14,11 +14,29 @@ const subjects = [
   'Seat',
 ];
 
-const actions = ['create', 'read', 'update', 'delete', 'manage']; // 'manage' = full access
+const actions = ['create', 'read', 'update', 'delete', 'manage']; // manage = full access
+
+const conditionsMap: Record<string, Record<string, object>> = {
+  Event: {
+    update: { createdBy: '{{userId}}' },
+    delete: { createdBy: '{{userId}}' },
+  },
+  Ticket: {
+    read: { userId: '{{userId}}' },
+    update: { userId: '{{userId}}' },
+    delete: { userId: '{{userId}}' },
+  },
+  Venue: {
+    update: { createdBy: '{{userId}}', city: '{{userCity}}' }, // example
+  },
+};
 
 async function seedPermissions() {
   for (const subject of subjects) {
     for (const action of actions) {
+      const modelConditions = conditionsMap[subject];
+      const conditions = modelConditions?.[action];
+
       await prisma.permission.upsert({
         where: {
           action_subject: {
@@ -30,12 +48,13 @@ async function seedPermissions() {
         create: {
           action,
           subject,
+          ...(conditions && { conditions }),
         },
       });
     }
   }
 
-  console.log('✅ System-wide permissions seeded successfully');
+  console.log('✅ Permissions with conditions seeded successfully');
 }
 
 seedPermissions()
