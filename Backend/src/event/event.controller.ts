@@ -8,6 +8,7 @@ import {
   Delete,
   UseInterceptors,
   UploadedFile,
+  UseGuards,
 } from '@nestjs/common';
 import { EventService } from './event.service';
 import { CreateEventDto } from './dto/create-event.dto';
@@ -16,6 +17,8 @@ import { EventDto } from './dto/event.dto';
 import { Public } from 'src/auth/public.decorator';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { User } from 'src/common';
+import { PoliciesGuard } from 'src/casl/guards/policies.guard';
+import { CheckPolicies } from 'src/casl/decorators/check-policies.decorator';
 
 @Controller('event')
 @ApiResponse({ type: EventDto })
@@ -23,8 +26,9 @@ export class EventController {
   constructor(private readonly eventService: EventService) {}
 
   @Post()
+  @UseGuards(PoliciesGuard)
+  @CheckPolicies((ability) => ability.can('create', 'Event'))
   @UseInterceptors(FileInterceptor('image'))
-  // @Public()
   async create(
     @Body() createEventDto: CreateEventDto,
     @UploadedFile() file: Express.Multer.File,
@@ -39,6 +43,11 @@ export class EventController {
     return this.eventService.findAll();
   }
 
+  @Get('revenue')
+  // @Public()
+  async getRevenueOfTheUser(@User('userId') userId: number) {
+    return this.eventService.getRevenuOfTheUser(userId);
+  }
   @Get(':id')
   @Public()
   async findOne(@Param('id') id: number) {
@@ -52,19 +61,22 @@ export class EventController {
   }
 
   @Put(':id')
+  @UseGuards(PoliciesGuard)
+  @CheckPolicies((ability) => ability.can('update', 'Event'))
   @UseInterceptors(FileInterceptor('image'))
-  @Public()
   async update(
     @Param('id') id: number,
     @Body() updateEventDto: CreateEventDto,
     @UploadedFile() file: Express.Multer.File,
+    @User('userId') userId: number,
   ) {
-    return this.eventService.update(id, updateEventDto, file);
+    return this.eventService.update(id, updateEventDto, file, userId);
   }
 
   @Delete(':id')
-  @Public()
-  async remove(@Param('id') id: number) {
-    return this.eventService.remove(id);
+  @UseGuards(PoliciesGuard)
+  @CheckPolicies((ability) => ability.can('delete', 'Event'))
+  async remove(@Param('id') id: number, @User('userId') userId: number) {
+    return this.eventService.remove(id, userId);
   }
 }
