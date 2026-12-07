@@ -10,14 +10,15 @@ import { Event } from "@/lib/types";
 import useFetchEntity from "@/hooks/useFetchEntity";
 import useUpdateEntityById from "@/hooks/useUpdateEntityById";
 
-export default function UpdateEventPage({
+export default async function UpdateEventPage({
   params,
 }: {
-  params: { eventId: string };
+  params: Promise<{ eventId: string }>;
 }) {
+  const resolvedParams = await params;
   const router = useRouter();
   const { data: event, isLoading: loading } = useFetchEntity<Event>(
-    `event/${params.eventId}`
+    `event/${resolvedParams.eventId}`
   );
   const updateEvent = useUpdateEntityById<FormData>("event");
 

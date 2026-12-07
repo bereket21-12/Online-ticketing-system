@@ -34,11 +34,11 @@ export default function DashboardPage() {
   // Filter tickets by status
   const upcomingTickets = userTickets.filter(
     (ticket) =>
-      !ticket.isUsed && new Date(ticket.event?.date || "") >= new Date()
+      !ticket.isUsed && new Date(ticket.event?.eventDate || "") >= new Date()
   );
 
   const pastTickets = userTickets.filter(
-    (ticket) => ticket.isUsed || new Date(ticket.event?.date || "") < new Date()
+    (ticket) => ticket.isUsed || new Date(ticket.event?.eventDate || "") < new Date()
   );
 
   return (
@@ -178,13 +178,14 @@ export default function DashboardPage() {
                       <Calendar className="h-3 w-3" />
                       {upcomingTickets[0].event &&
                         format(
-                          new Date(upcomingTickets[0].event.date),
+                          new Date(upcomingTickets[0].event.eventDate),
                           "MMM d, yyyy"
                         )}
                     </div>
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <Clock className="h-3 w-3" />
-                      {upcomingTickets[0].event?.time}
+                      {upcomingTickets[0].event?.eventDate &&
+                        format(new Date(upcomingTickets[0].event.eventDate), "HH:mm")}
                     </div>
                   </>
                 ) : (

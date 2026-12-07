@@ -12,7 +12,7 @@ import useFetchEntity from "@/hooks/useFetchEntity";
 import { Event } from "@/lib/types";
 import { format } from "date-fns";
 
-export default function CheckoutPage({ params }: { params: { id: string } }) {
+export default function CheckoutPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
 
   const router = useRouter();

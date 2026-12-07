@@ -308,10 +308,10 @@ export default function AdminDashboard() {
                           </Badge>
                         )}
                       </div>
-                      <div className="text-sm text-muted-foreground">
-                        {new Date(event.date).toLocaleDateString()} •{" "}
-                        {event.venue?.city}
-                      </div>
+                       <div className="text-sm text-muted-foreground">
+                         {new Date(event.eventDate).toLocaleDateString()} •{" "}
+                         {event.venue?.city}
+                       </div>
                       <div className="text-sm">
                         {event.soldTickets} / {event.totalTickets} tickets sold
                       </div>

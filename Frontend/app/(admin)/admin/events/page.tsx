@@ -37,13 +37,13 @@ export default function EventsPage() {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = useState({});
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [currentEvent, setCurrentEvent] = useState<Event | null>(null);
+  const [currentEvent, setCurrentEvent] = useState<any | null>(null);
   // Fetch events from API
   const {
     data: events = [],
     isLoading,
     error,
-  } = useFetchEntity<Event[]>("event");
+  } = useFetchEntity<any[]>("event");
   const deleteEvent = useDeleteEntity("event");
 
   const handleDeleteClick = (eventId: string) => {

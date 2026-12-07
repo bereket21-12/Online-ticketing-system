@@ -85,6 +85,7 @@ export const createTicketTypes = (eventId: string): TicketType[] => [
     price: 299.99,
     quantity: 100,
     soldQuantity: Math.floor(Math.random() * 100),
+    createdAt: new Date().toISOString(),
   },
   {
     id: `${eventId}-ga`,
@@ -95,6 +96,7 @@ export const createTicketTypes = (eventId: string): TicketType[] => [
     price: 99.99,
     quantity: 500,
     soldQuantity: Math.floor(Math.random() * 500),
+    createdAt: new Date().toISOString(),
   },
   {
     id: `${eventId}-other`,
@@ -105,6 +107,7 @@ export const createTicketTypes = (eventId: string): TicketType[] => [
     price: 79.99,
     quantity: 200,
     soldQuantity: 200, // Sold out
+    createdAt: new Date().toISOString(),
   },
 ];
 
@@ -115,8 +118,7 @@ export const events: Event[] = [
     title: "Summer Music Festival",
     description: "The biggest music festival of the summer featuring top artists from around the world. Join us for three days of amazing performances, food, and fun!",
     imageUrl: "https://images.pexels.com/photos/1105666/pexels-photo-1105666.jpeg",
-    date: addDays(new Date(), 30),
-    time: "12:00 PM",
+    eventDate: addDays(new Date(), 30),
     categoryId: "1",
     category: categories[0],
     venueId: "1",
@@ -133,8 +135,7 @@ export const events: Event[] = [
     title: "Tech Innovation Summit",
     description: "Join industry leaders and innovators for a two-day summit on the future of technology. Featuring keynote speakers, workshops, and networking opportunities.",
     imageUrl: "https://images.pexels.com/photos/2833037/pexels-photo-2833037.jpeg",
-    date: addDays(new Date(), 45),
-    time: "9:00 AM",
+    eventDate: addDays(new Date(), 45),
     categoryId: "4",
     category: categories[3],
     venueId: "2",
@@ -151,8 +152,7 @@ export const events: Event[] = [
     title: "Broadway Classic: Romeo & Juliet",
     description: "Experience Shakespeare's timeless tragedy in this stunning new production featuring an all-star cast and innovative staging.",
     imageUrl: "https://images.pexels.com/photos/11061235/pexels-photo-11061235.jpeg",
-    date: addDays(new Date(), 15),
-    time: "7:30 PM",
+    eventDate: addDays(new Date(), 15),
     categoryId: "3",
     category: categories[2],
     venueId: "3",
@@ -169,8 +169,7 @@ export const events: Event[] = [
     title: "Championship Finals",
     description: "Don't miss the exciting conclusion to this year's championship series! Watch as the top two teams battle for the trophy.",
     imageUrl: "https://images.pexels.com/photos/46798/the-ball-stadion-football-the-pitch-46798.jpeg",
-    date: addDays(new Date(), 10),
-    time: "3:00 PM",
+    eventDate: addDays(new Date(), 10),
     categoryId: "2",
     category: categories[1],
     venueId: "4",
@@ -187,8 +186,7 @@ export const events: Event[] = [
     title: "Cultural Heritage Festival",
     description: "Celebrate the rich diversity of cultures through music, dance, art, and cuisine at this annual festival.",
     imageUrl: "https://images.pexels.com/photos/1190297/pexels-photo-1190297.jpeg",
-    date: addDays(new Date(), 60),
-    time: "11:00 AM",
+    eventDate: addDays(new Date(), 60),
     categoryId: "5",
     category: categories[4],
     venueId: "5",
@@ -205,8 +203,7 @@ export const events: Event[] = [
     title: "Jazz Night",
     description: "An evening of smooth jazz performed by acclaimed musicians in an intimate setting.",
     imageUrl: "https://images.pexels.com/photos/4940620/pexels-photo-4940620.jpeg",
-    date: addDays(new Date(), 5),
-    time: "8:00 PM",
+    eventDate: addDays(new Date(), 5),
     categoryId: "1",
     category: categories[0],
     venueId: "3",
@@ -227,6 +224,7 @@ export const users: User[] = [
     email: "admin@tickets.com",
     password: "password",
     name: "Admin User",
+    image: "",
     phone: "555-123-4567",
     city: "New York",
     roleIds: ["1"],
@@ -238,6 +236,7 @@ export const users: User[] = [
     email: "user@example.com",
     password: "password",
     name: "Regular User",
+    image: "",
     phone: "555-987-6543",
     city: "San Francisco",
     roleIds: ["2"],
@@ -302,7 +301,7 @@ export const filterEvents = (events: Event[], filters?: EventFilters): Event[] =
     
     // Filter by date
     if (filters.date) {
-      const eventDate = new Date(event.date);
+      const eventDate = new Date(event.eventDate);
       const filterDate = new Date(filters.date);
       
       if (
@@ -338,8 +337,8 @@ export const filterEvents = (events: Event[], filters?: EventFilters): Event[] =
 export const getUpcomingEvents = (limit?: number): Event[] => {
   const today = new Date();
   const upcoming = events
-    .filter(event => new Date(event.date) >= today)
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    .filter(event => new Date(event.eventDate) >= today)
+    .sort((a, b) => new Date(a.eventDate).getTime() - new Date(b.eventDate).getTime());
   
   return limit ? upcoming.slice(0, limit) : upcoming;
 };

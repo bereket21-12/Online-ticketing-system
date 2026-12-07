@@ -59,10 +59,23 @@ export default function UsersPage() {
     }
   };
 
-  const handleUserSubmit = (formData: User) => {
+  const handleUserSubmit = (formData: FormData) => {
+    const userData: any = {
+      name: formData.get("name"),
+      email: formData.get("email"),
+      phone: formData.get("phone"),
+      city: formData.get("city"),
+    };
+    const password = formData.get("password");
+    if (password) userData.password = password;
+    const roleId = formData.get("roleId");
+    if (roleId) userData.roleId = roleId;
+    const image = formData.get("image");
+    if (image) userData.image = image;
+    
     if (currentUser) {
       updateUser.mutate(
-        { id: currentUser.id, formData: formData },
+        { id: currentUser.id, formData: userData },
         {
           onSuccess: () => {
             console.log("User updated successfully");
@@ -75,7 +88,7 @@ export default function UsersPage() {
         }
       );
     } else {
-      createUser.mutate(formData, {
+      createUser.mutate(userData, {
         onSuccess: () => {
           console.log("User created successfully");
           setIsUserModalOpen(false);
@@ -245,7 +258,15 @@ export default function UsersPage() {
           if (!open) setCurrentUser(null);
         }}
         onSubmit={handleUserSubmit}
-        initialData={currentUser || undefined}
+        initialData={currentUser
+          ? {
+              name: currentUser.name,
+              email: currentUser.email,
+              phone: currentUser.phone || "",
+              city: currentUser.city || "",
+              roleId: currentUser.roleIds?.[0],
+            }
+          : undefined}
         isEditMode={!!currentUser}
       />
     </div>

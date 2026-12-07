@@ -45,10 +45,10 @@ export default function TicketCard({ ticket }: TicketCardProps) {
             <CardTitle className="line-clamp-1 text-lg">
               {ticket.event?.title}
             </CardTitle>
-            <CardDescription className="flex items-center gap-1 text-xs mt-1">
-              <CalendarDays className="h-3 w-3" />
-              {ticket.event && format(new Date(ticket.event.date), "EEEE, MMMM d, yyyy")} • {ticket.event?.time}
-            </CardDescription>
+             <CardDescription className="flex items-center gap-1 text-xs mt-1">
+               <CalendarDays className="h-3 w-3" />
+               {ticket.event && format(new Date(ticket.event.eventDate), "EEEE, MMMM d, yyyy")} • {ticket.event?.eventDate && format(new Date(ticket.event.eventDate), "HH:mm")}
+             </CardDescription>
           </div>
           <div className={cn(
             "px-3 py-1 rounded-full text-xs font-medium",
@@ -118,7 +118,7 @@ export default function TicketCard({ ticket }: TicketCardProps) {
               <div className="text-center">
                 <h3 className="font-bold text-lg">{ticket.event?.title}</h3>
                 <p className="text-muted-foreground text-sm">
-                  {ticket.event && format(new Date(ticket.event.date), "EEEE, MMMM d, yyyy")} • {ticket.event?.time}
+                  {ticket.event && format(new Date(ticket.event.eventDate), "EEEE, MMMM d, yyyy")} • {ticket.event?.eventDate && format(new Date(ticket.event.eventDate), "HH:mm")}
                 </p>
                 <p className="text-muted-foreground text-sm">
                   {ticket.event?.venue?.name}, {ticket.event?.venue?.city}
