@@ -19,7 +19,9 @@ export class CaslAbilityFactory {
       throw new Error('User ID is required');
     }
 
-    // Fetch the user with their Role and permissions
+    // Fetch the user with their Role and permissions.
+    // A user may be linked to a role either directly (User.roleId) or through
+    // the many-to-many UserRole relation; merge permissions from both sources.
     const userWithRole = await this.prisma.user.findUnique({
       where: { id: user.userId },
       include: {
@@ -32,21 +34,47 @@ export class CaslAbilityFactory {
             },
           },
         },
+        UserRole: {
+          include: {
+            role: {
+              include: {
+                permissions: {
+                  include: {
+                    permission: true,
+                  },
+                },
+              },
+            },
+          },
+        },
       },
     });
 
-    if (
-      !userWithRole?.Role ||
-      !userWithRole.Role.permissions ||
-      userWithRole.Role.permissions.length === 0
-    ) {
+    const rolePermissions = [
+      ...(userWithRole?.Role?.permissions ?? []),
+      ...(userWithRole?.UserRole ?? []).flatMap(
+        (userRole) => userRole.role.permissions,
+      ),
+    ];
+
+    // De-duplicate permissions by their unique (action, subject) pair.
+    const dedupedPermissions = [
+      ...new Map(
+        rolePermissions.map((rp) => [
+          `${rp.permission.action}:${rp.permission.subject}`,
+          rp.permission,
+        ]),
+      ).values(),
+    ];
+
+    if (dedupedPermissions.length === 0) {
       throw new Error('User role or permissions not found');
     }
 
     // Interpolate permission JSON with user context (e.g., replacing placeholders)
     const interpolated = interpolate(
-      JSON.stringify(userWithRole.Role.permissions.map((rp) => rp.permission)),
-      userWithRole,
+      JSON.stringify(dedupedPermissions),
+      userWithRole ?? {},
     );
 
     const rawPermissions = JSON.parse(interpolated as string) as Array<{

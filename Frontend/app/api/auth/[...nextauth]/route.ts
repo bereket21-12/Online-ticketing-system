@@ -27,10 +27,8 @@ const authOptions = {
 
           const response = await res.json();
           const tokens = response;
-          console.log("Tokens:", tokens);
 
           const decoded: any = jwtDecode(tokens.id_token);
-          console.log("Decoded JWT:", decoded);
 
           const user = {
             id: decoded.userId || decoded.sub || "default-id",

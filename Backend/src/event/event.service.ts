@@ -60,7 +60,11 @@ export class EventService {
       return (
         sum +
         event.ticketTypes.reduce((ticketSum, ticketType) => {
-          return ticketSum + (ticketType.price ? Number(ticketType.price) : 0);
+          return (
+            ticketSum +
+            (ticketType.price ? Number(ticketType.price) : 0) *
+              ticketType.soldQuantity
+          );
         }, 0)
       );
     }, 0);

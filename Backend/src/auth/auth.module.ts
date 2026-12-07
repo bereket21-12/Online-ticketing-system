@@ -8,7 +8,7 @@ import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
-import { JWT_SECRET } from 'config/config';
+import { JWT_SECRET, ACCESS_TOKEN_TTL } from '../config/config';
 import { AuthController } from './auth.controller';
 import { UsersService } from '../user/user.service';
 import { PrismaService } from 'prisma/prisma.service';
@@ -20,7 +20,7 @@ import { FileuploadService } from 'src/fileupload/fileupload.service';
     PassportModule,
     JwtModule.register({
       secret: JWT_SECRET || 'default',
-      signOptions: { expiresIn: '3600s' },
+      signOptions: { expiresIn: ACCESS_TOKEN_TTL },
     }),
   ],
   controllers: [AuthController],

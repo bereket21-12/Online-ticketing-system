@@ -8,17 +8,14 @@ export default async function middleware(req: NextRequest) {
     const token = (await getToken({ req, secret: NEXTAUTH_SECRET })) as {
       exp: number;
     } | null;
-    console.log("Token:", token);
 
     if (!token) {
-      console.log("No token found, redirecting to login page.");
       return NextResponse.redirect(new URL("/auth/login", req.url));
     }
 
     const currentTime = Math.floor(Date.now() / 1000);
 
     if (token.exp < currentTime) {
-      console.log("Token has expired, redirecting to login page.");
       return NextResponse.redirect(new URL("/auth/login", req.url));
     }
 

@@ -23,19 +23,25 @@ export function get(
 }
 
 /**
- * Interpolates a JSON string by replacing $placeholders with actual values from vars.
+ * Interpolates a JSON string by replacing {{placeholders}} with actual values
+ * from vars. Placeholders use the double-brace form (e.g. "{{userId}}") to
+ * match the format used when seeding permissions.
  */
 export function interpolate<T = unknown>(
   template: string,
   vars: Record<string, unknown>,
 ): T {
   return JSON.parse(template, (_, rawValue: unknown) => {
-    if (typeof rawValue !== 'string' || !rawValue.startsWith('$')) {
+    if (typeof rawValue !== 'string') {
       return rawValue;
     }
 
-    const name = rawValue.slice(1);
-    const value = get(vars, name);
+    const match = rawValue.match(/^\{\{\s*([\w.]+)\s*\}\}$/);
+    if (!match) {
+      return rawValue;
+    }
+
+    const value = get(vars, match[1]);
 
     return typeof value === 'undefined' ? '' : value;
   }) as T;

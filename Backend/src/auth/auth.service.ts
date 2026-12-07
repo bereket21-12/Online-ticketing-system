@@ -1,9 +1,14 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { UsersService } from '../user/user.service';
 import { JwtService } from '@nestjs/jwt';
 import { User } from '@prisma/client';
-import { JWT_SECRET } from '../../config/config';
+import {
+  ACCESS_TOKEN_TTL,
+  JWT_SECRET,
+  REFRESH_TOKEN_TTL,
+} from '../config/config';
 import * as bcrypt from 'bcrypt';
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -11,33 +16,33 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
-  async validateUser(email: string, pass?: string): Promise<any> {
-    const user: User | null = await this.usersService.findoneByEmail(email);
+  async validateUser(email: string, pass?: string): Promise<User> {
+    const user: User | null = await this.usersService.findEmailIfExists(email);
 
     if (!user) {
-      return null;
+      throw new UnauthorizedException('Invalid credentials');
     }
 
-    const isPasswordValid =
-      pass && user.password ? await bcrypt.compare(pass, user.password) : false;
+    const isPasswordValid = pass
+      ? await bcrypt.compare(pass, user.password)
+      : false;
     if (!isPasswordValid) {
-      throw new Error('Invalid password');
+      throw new UnauthorizedException('Invalid credentials');
     }
 
-    const { ...result } = user;
-    return result;
+    return user;
   }
 
   async login(user: { email?: string; userId: string }, byId: boolean = false) {
     if (!user || !user.userId) {
-      throw new Error('Invalid user object passed to login method');
+      throw new UnauthorizedException('Invalid user object passed to login');
     }
 
     // If byId, fetch user by ID to get the email
     if (byId) {
       const fetchedUser = await this.usersService.findById(user.userId);
       if (!fetchedUser) {
-        throw new Error('User not found');
+        throw new UnauthorizedException('User not found');
       }
       user.email = fetchedUser.email;
     }
@@ -52,13 +57,13 @@ export class AuthService {
 
     return {
       access_token: this.jwtService.sign(accessPayload, {
-        expiresIn: '7d',
+        expiresIn: ACCESS_TOKEN_TTL,
       }),
       id_token: this.jwtService.sign(idPayload, {
-        expiresIn: '7d',
+        expiresIn: ACCESS_TOKEN_TTL,
       }),
       refresh_token: this.jwtService.sign(refreshPayload, {
-        expiresIn: '7d',
+        expiresIn: REFRESH_TOKEN_TTL,
         secret: JWT_SECRET || 'default',
       }),
     };

@@ -42,8 +42,11 @@ export class TicketController {
   }
 
   @Get('user/:userId/event/:eventId')
-  getTicketsByUserIdAndEventId(@Param('userId') userId: number) {
-    return this.ticketService.getTotalAmountSpentByUser(userId);
+  getTicketsByUserIdAndEventId(
+    @Param('userId') userId: number,
+    @Param('eventId') eventId: number,
+  ) {
+    return this.ticketService.getTotalSpentByUserOnEvent(userId, eventId);
   }
 
   @Get('user/:userId')

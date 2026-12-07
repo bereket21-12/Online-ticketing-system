@@ -1,7 +1,7 @@
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { PassportStrategy } from '@nestjs/passport';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { JWT_SECRET } from 'config/config';
+import { JWT_SECRET } from '../../config/config';
 
 interface JwtPayload {
   sub: string;

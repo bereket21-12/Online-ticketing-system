@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { Request } from 'express';
-import { JWT_SECRET } from '../../../config/config';
+import { JWT_SECRET } from '../../config/config';
 
 @Injectable()
 export class JwtRefreshStrategy extends PassportStrategy(

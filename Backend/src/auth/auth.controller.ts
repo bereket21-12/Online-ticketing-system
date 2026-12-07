@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import {
   Body,
   Controller,
@@ -32,7 +31,6 @@ export class AuthController {
   })
   @Post('login')
   async login(@Body() loginDto: LoginDto) {
-    console.log('loginDto', loginDto); // Debug: log the incoming payload
     if (!loginDto.email) {
       throw new UnauthorizedException('Email is required');
     }

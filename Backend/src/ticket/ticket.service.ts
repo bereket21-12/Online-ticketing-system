@@ -1,4 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from 'prisma/prisma.service';
 import { CreateTicketDto } from './dto/create-ticket.dto';
 import { Ticket } from '@prisma/client';
@@ -9,14 +13,40 @@ export class TicketService {
   constructor(private prisma: PrismaService) {}
 
   async createTicket(data: CreateTicketDto): Promise<Ticket> {
-    const ticket = await this.prisma.ticket.create({
-      data: {
-        eventId: Number(data.eventId),
-        userId: Number(data.userId),
-        ticketTypeId: Number(data.ticketType),
-      },
+    const ticketTypeId = Number(data.ticketType);
+
+    // Atomic purchase: reserve stock and create the ticket in one transaction
+    // so concurrent purchases cannot oversell a ticket type.
+    return this.prisma.$transaction(async (tx) => {
+      const ticketType = await tx.ticketType.findUnique({
+        where: { id: ticketTypeId },
+      });
+
+      if (!ticketType) {
+        throw new NotFoundException(
+          `Ticket type with ID ${ticketTypeId} not found`,
+        );
+      }
+
+      if (ticketType.soldQuantity >= ticketType.quantity) {
+        throw new ConflictException(
+          `Ticket type "${ticketType.name}" is sold out`,
+        );
+      }
+
+      await tx.ticketType.update({
+        where: { id: ticketTypeId },
+        data: { soldQuantity: { increment: 1 } },
+      });
+
+      return tx.ticket.create({
+        data: {
+          eventId: Number(data.eventId),
+          userId: Number(data.userId),
+          ticketTypeId,
+        },
+      });
     });
-    return ticket;
   }
 
   async getTicketByUserId(userId: number): Promise<Ticket[]> {
