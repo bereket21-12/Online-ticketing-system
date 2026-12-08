@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { CreateVenueDto } from './dto/create-venue.dto';
 import { Venue } from '@prisma/client';
-import { PrismaService } from 'prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { UpdateVenueDto } from './dto/update-venue.dto';
 
 @Injectable()

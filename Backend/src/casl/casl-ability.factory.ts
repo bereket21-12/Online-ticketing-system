@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { AppAbility, Actions } from './interfaces/casl.types';
 import { createPrismaAbility } from './utils/casl-prisma';
-import { PrismaService } from 'prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { interpolate } from './utils/interpolate';
 import { PrismaQuery } from '@casl/prisma';
 import { PrismaSubjectMap } from './interfaces';

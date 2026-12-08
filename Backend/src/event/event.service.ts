@@ -1,6 +1,6 @@
 import { Injectable, ForbiddenException } from '@nestjs/common';
 import { Event } from '@prisma/client';
-import { PrismaService } from 'prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { CreateEventDto } from './dto/create-event.dto';
 import { FileuploadService } from 'src/fileupload/fileupload.service';
 import { CaslAbilityFactory } from 'src/casl/casl-ability.factory';

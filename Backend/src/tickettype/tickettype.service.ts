@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { TicketType } from '@prisma/client';
-import { PrismaService } from 'prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { CreateTicketTypeDto } from './dto/create_tickettype.dto';
 
 @Injectable()
