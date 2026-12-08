@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { TickettypeService } from './tickettype.service';
 import { CreateTicketTypeDto } from './dto/create_tickettype.dto';
-import { Public } from 'src/auth/public.decorator';
+import { Public } from '../auth/public.decorator';
 
 @Controller('tickettype')
 export class TickettypeController {

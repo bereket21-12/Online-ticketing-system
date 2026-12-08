@@ -14,11 +14,11 @@ import { EventService } from './event.service';
 import { CreateEventDto } from './dto/create-event.dto';
 import { ApiResponse } from '@nestjs/swagger';
 import { EventDto } from './dto/event.dto';
-import { Public } from 'src/auth/public.decorator';
+import { Public } from '../auth/public.decorator';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { User } from 'src/common';
-import { PoliciesGuard } from 'src/casl/guards/policies.guard';
-import { CheckPolicies } from 'src/casl/decorators/check-policies.decorator';
+import { User } from '../common';
+import { PoliciesGuard } from '../casl/guards/policies.guard';
+import { CheckPolicies } from '../casl/decorators/check-policies.decorator';
 
 @Controller('event')
 @ApiResponse({ type: EventDto })

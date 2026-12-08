@@ -12,7 +12,7 @@ import { VenueService } from './venue.service';
 import { CreateVenueDto } from './dto/create-venue.dto';
 import { ApiResponse } from '@nestjs/swagger';
 import { VenueDto } from './dto/venue.dto';
-import { Public } from 'src/auth/public.decorator';
+import { Public } from '../auth/public.decorator';
 import { UpdateVenueDto } from './dto/update-venue.dto';
 
 @Controller('venue')

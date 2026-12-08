@@ -16,7 +16,7 @@ import { UsersService } from './user.service';
 import { User } from '@prisma/client';
 import { ApiResponse } from '@nestjs/swagger';
 import { UserDto } from './dto/user.dto';
-import { Public } from 'src/auth/public.decorator';
+import { Public } from '../auth/public.decorator';
 import { CreateUserDto } from './dto/create-user.dto';
 
 @Controller('users')
